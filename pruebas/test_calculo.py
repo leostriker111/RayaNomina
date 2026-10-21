@@ -180,6 +180,14 @@ def test_neto_nunca_negativo_y_se_difiere(parametros_2026, politica_teocintle):
     assert not prestamo or prestamo[0].importe <= D("161.95")
 
 
+def test_infonavit_en_veces_uma(parametros_2026, politica_teocintle):
+    # Factor 18.5 × UMA diaria 117.31 = 2,170.235 al mes; a la semana: / 30.4 × 7 = 499.7255 -> 499.73
+    creditos = [Credito("INFONAVIT", "VECES_UMA", D("18.5"))]
+    recibo = calcular_recibo(_panadero(politica_teocintle, creditos), 7, Incidencias(), parametros_2026)
+    infonavit = next(c for c in recibo.conceptos if c.clave == "INFONAVIT")
+    assert infonavit.importe == D("499.73")
+
+
 def test_redondeo_mitad_hacia_arriba():
     assert redondear(D("2.345")) == D("2.35")
     assert redondear(D("2.344")) == D("2.34")

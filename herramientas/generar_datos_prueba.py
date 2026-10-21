@@ -272,7 +272,7 @@ def main():
     sql.append(insert("credito", ["id_empleado", "tipo", "numero_credito", "forma_descuento", "valor", "monto_total",
                                   "saldo", "fecha_inicio"], [
         (10, "INFONAVIT", "2419876543", "PORCENTAJE", D(20), None, None, date(2023, 5, 1)),
-        (23, "INFONAVIT", "2420112233", "VECES_UMA", D("3.5"), None, None, date(2024, 2, 1)),
+        (23, "INFONAVIT", "2420112233", "VECES_UMA", D("18.5"), None, None, date(2024, 2, 1)),
         (12, "FONACOT", "FN-558812", "CUOTA_FIJA", D(650), None, None, date(2026, 6, 1)),
         (26, "FONACOT", "FN-559934", "CUOTA_FIJA", D(900), None, None, date(2026, 8, 1)),
         (14, "PRESTAMO_EMPRESA", "PR-2026-004", "CUOTA_FIJA", D(1000), D(4000), D(2500), date(2026, 7, 1)),

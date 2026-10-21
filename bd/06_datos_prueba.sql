@@ -300,7 +300,7 @@ INSERT INTO prestacion_empleado (id_prestacion, id_empleado, valor, vigente_desd
 
 INSERT INTO credito (id_empleado, tipo, numero_credito, forma_descuento, valor, monto_total, saldo, fecha_inicio) VALUES
     (10, 'INFONAVIT', '2419876543', 'PORCENTAJE', 20, NULL, NULL, '2023-05-01'),
-    (23, 'INFONAVIT', '2420112233', 'VECES_UMA', 3.5, NULL, NULL, '2024-02-01'),
+    (23, 'INFONAVIT', '2420112233', 'VECES_UMA', 18.5, NULL, NULL, '2024-02-01'),
     (12, 'FONACOT', 'FN-558812', 'CUOTA_FIJA', 650, NULL, NULL, '2026-06-01'),
     (26, 'FONACOT', 'FN-559934', 'CUOTA_FIJA', 900, NULL, NULL, '2026-08-01'),
     (14, 'PRESTAMO_EMPRESA', 'PR-2026-004', 'CUOTA_FIJA', 1000, 4000, 2500, '2026-07-01'),

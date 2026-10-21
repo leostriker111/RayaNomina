@@ -490,7 +490,10 @@ def _monto_credito(credito, recibo, dias_periodo, parametros):
             base = recibo.total("PERCEPCION") - _ya_descontado(recibo, "ISR", "IMSS")
         return redondear(porcentaje(base, credito.valor))
     if credito.forma_descuento == "VECES_UMA":
-        return redondear(credito.valor * parametros.uma_mensual / DIAS_MES * Decimal(dias_periodo))
+        # Créditos INFONAVIT "en veces salario": factor × valor DIARIO = descuento del MES.
+        # (INFONAVIT usa su propia Unidad Mixta, UMI; aquí se aproxima con la UMA.)
+        descuento_mensual = credito.valor * parametros.uma_diaria
+        return redondear(descuento_mensual / DIAS_MES * Decimal(dias_periodo))
     return redondear(credito.valor / DIAS_MES * Decimal(dias_periodo))     # cuota fija mensual
 
 
