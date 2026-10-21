@@ -1,0 +1,65 @@
+@startuml P2_configuracion_inicial
+!include ../estilo.iuml
+title P2 · Configuración inicial: de la app vacía al primer empleado listo para cobrar
+
+|Proveedor Raya|
+start
+:Vender licencia y crear la
+**empresa cliente** (RFC, razón social,
+régimen fiscal, registro patronal IMSS,
+clase de riesgo, estado);
+:Cargar el **CSD** de la empresa
+(.cer + .key + contraseña);
+if (¿El CSD es válido y del mismo RFC?) then (no)
+  :Rechazar y pedir el CSD correcto;
+  stop
+else (sí)
+endif
+:Crear el usuario **Director(a)**
+y entregar el acceso;
+
+|Director(a)|
+:Crear usuarios de RH, Nóminas,
+Supervisores y Finanzas;
+
+|Recursos Humanos|
+:Dar de alta áreas y centros de costo,
+puestos, turnos y horarios;
+:Definir **política de prestaciones**
+(las de ley vienen activadas
+y se agregan las superiores);
+fork
+  :Capturar empleado a mano;
+fork again
+  :Importar plantilla de Excel;
+end fork
+repeat
+  :Validar RFC, CURP y NSS
+  (formato y dígito verificador);
+backward:Corregir los renglones
+marcados con error;
+repeat while (¿Hay errores?) is (sí)
+->no;
+:Registrar **contrato** (tipo, fecha,
+salario diario, jornada, puesto)
+y el **aviso de alta** al IMSS;
+
+|Sistema Raya|
+:Enviar correo al trabajador con el
+formulario de **forma de pago**;
+
+|Empleado|
+:Elegir banco y CLABE
+o pago en efectivo, y aceptar;
+
+|Recursos Humanos|
+if (¿CLABE válida y titular correcto?) then (no)
+  :Pedir corrección al trabajador
+  (se le reenvía el formulario);
+  detach
+else (sí)
+endif
+:Empleado **activo**:
+entra al siguiente cálculo;
+stop
+@enduml
