@@ -1,0 +1,33 @@
+{
+  "titulo": "U08b · Casos de uso: ciclo de nómina, timbrado y reportes",
+  "sistema": "Raya",
+  "actores_izquierda": [
+    {"id": "NOM", "nombre": "Nóminas"},
+    {"id": "DIR", "nombre": "Director(a)"}
+  ],
+  "actores_derecha": [
+    {"id": "PAC", "nombre": "PAC\n(simulado)", "estereotipo": "sistema"},
+    {"id": "FIN", "nombre": "Finanzas"},
+    {"id": "EMP", "nombre": "Empleado"}
+  ],
+  "casos": [
+    {"id": "CU11", "nombre": "CU-11 Calcular\nprenómina", "actores": ["NOM"]},
+    {"id": "CU13", "nombre": "CU-13 Generar\ndispersión bancaria", "actores": ["NOM"]},
+    {"id": "CU14", "nombre": "CU-14 Timbrar\nrecibos (CFDI)", "actores": ["NOM", "PAC"]},
+    {"id": "CERRAR", "nombre": "Cerrar periodo", "actores": ["NOM"]},
+    {"id": "CU12", "nombre": "CU-12 Autorizar o\nrechazar pago", "actores": ["DIR"]},
+    {"id": "CU16", "nombre": "CU-16 Consultar costo\npor centro de costo", "actores": ["DIR", "FIN"]},
+    {"id": "MIOS", "nombre": "Consultar mis\nrecibos", "actores": ["EMP"]},
+    {"id": "ENV", "nombre": "Enviar a\nautorización"},
+    {"id": "SELLO", "nombre": "Sellar con el CSD"},
+    {"id": "CU15", "nombre": "CU-15 Entregar recibo\n(PDF + XML por correo)", "actores": ["EMP"]},
+    {"id": "EXCEL", "nombre": "Exportar a Excel"}
+  ],
+  "relaciones": [
+    {"de": "CU11", "a": "ENV", "tipo": "extend"},
+    {"de": "CU14", "a": "SELLO", "tipo": "include"},
+    {"de": "CU14", "a": "CU15", "tipo": "include"},
+    {"de": "CU16", "a": "EXCEL", "tipo": "extend"}
+  ],
+  "nota": "Separación de funciones: quien calcula (Nóminas) no autoriza, y quien autoriza (Dirección) no timbra."
+}
