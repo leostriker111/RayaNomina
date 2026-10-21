@@ -309,7 +309,8 @@ INSERT INTO credito (id_empleado, tipo, numero_credito, forma_descuento, valor, 
 
 INSERT INTO periodo (id_periodo, id_empresa, periodicidad_pago, anio, numero, fecha_inicio, fecha_fin, fecha_pago, dias_pago) VALUES
     (1, 1, '02', 2026, 42, '2026-10-12', '2026-10-18', '2026-10-17', 7),
-    (2, 1, '04', 2026, 19, '2026-10-01', '2026-10-15', '2026-10-15', 15);
+    (2, 1, '04', 2026, 19, '2026-10-01', '2026-10-15', '2026-10-15', 15),
+    (3, 1, '02', 2026, 43, '2026-10-19', '2026-10-25', '2026-10-24', 7);
 
 INSERT INTO registro_jornada (id_empleado, fecha, entrada, salida, origen) VALUES
     (6, '2026-10-12', '2026-10-12 22:00:00', '2026-10-13 05:00:00', 'CHECADOR'),

@@ -25,7 +25,9 @@ CREATE TABLE bitacora_auditoria (
     antes            JSONB,
     despues          JSONB,
     id_usuario_app   INTEGER,
-    usuario_bd       VARCHAR(63) NOT NULL DEFAULT current_user,
+    -- session_user y no current_user: dentro de una función SECURITY DEFINER,
+    -- current_user es el dueño de la función (postgres), no quien se conectó.
+    usuario_bd       VARCHAR(63) NOT NULL DEFAULT session_user,
     fecha            TIMESTAMP   NOT NULL DEFAULT now()
 );
 COMMENT ON TABLE bitacora_auditoria IS '[Auditoría] Quién cambió qué y cuándo en las tablas sensibles; la llenan triggers';
@@ -103,3 +105,33 @@ END $$;
 
 CREATE TRIGGER tg_recibo_periodo_cerrado BEFORE INSERT OR UPDATE OR DELETE ON recibo
     FOR EACH ROW EXECUTE FUNCTION proteger_periodo_cerrado();
+
+-- -----------------------------------------------------------------------------
+-- La máquina de estados del periodo (diagrama E1) impuesta EN LA BASE.
+-- Por qué aquí y no solo en la app: la bitácora mostró que una prueba, entrando
+-- como superusuario, regresó un periodo CERRADO a ABIERTO. Con este trigger ni
+-- el superusuario puede hacer un salto que no está en el diagrama.
+-- (Para mantenimiento consciente existe SET session_replication_role = replica,
+--  que apaga los triggers y solo puede usar un superusuario.)
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION validar_transicion_periodo() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    permitido BOOLEAN;
+BEGIN
+    IF NEW.estado = OLD.estado THEN
+        RETURN NEW;                                    -- recalcular deja el mismo estado
+    END IF;
+    permitido := (OLD.estado, NEW.estado) IN (
+        ('ABIERTO', 'CALCULADO'), ('RECHAZADO', 'CALCULADO'), ('CALCULADO', 'EN_AUTORIZACION'),
+        ('EN_AUTORIZACION', 'AUTORIZADO'), ('EN_AUTORIZACION', 'RECHAZADO'),
+        ('AUTORIZADO', 'PAGADO'), ('PAGADO', 'TIMBRADO'), ('TIMBRADO', 'CERRADO'));
+    IF NOT permitido THEN
+        RAISE EXCEPTION 'Un periodo no puede pasar de % a % (ver diagrama de estados E1)', OLD.estado, NEW.estado
+            USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+END $$;
+
+CREATE TRIGGER tg_transicion_periodo BEFORE UPDATE OF estado ON periodo
+    FOR EACH ROW EXECUTE FUNCTION validar_transicion_periodo();

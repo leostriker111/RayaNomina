@@ -286,6 +286,7 @@ def main():
                                   "fecha_fin", "fecha_pago", "dias_pago"], [
         (1, 1, "02", 2026, 42, date(2026, 10, 12), date(2026, 10, 18), date(2026, 10, 17), 7),
         (2, 1, "04", 2026, 19, date(2026, 10, 1), date(2026, 10, 15), date(2026, 10, 15), 15),
+        (3, 1, "02", 2026, 43, date(2026, 10, 19), date(2026, 10, 25), date(2026, 10, 24), 7),
     ]))
 
     sql.append(registro_jornada_e_incidencias())

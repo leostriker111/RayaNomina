@@ -46,9 +46,10 @@ def periodo_temporal():
 
     yield crear
     with _como_superusuario() as conexion:
+        # Modo de mantenimiento: apaga los triggers SOLO en esta transacción, para poder
+        # borrar un periodo de prueba que ya quedó autorizado (la app nunca puede hacer esto).
+        conexion.execute("SET LOCAL session_replication_role = replica")
         for id_periodo in creados:
-            conexion.execute("UPDATE periodo SET estado = 'ABIERTO', autorizado_en = NULL, autorizado_por = NULL "
-                             "WHERE id_periodo = %s", (id_periodo,))
             conexion.execute("DELETE FROM recibo_concepto WHERE id_recibo IN "
                              "(SELECT id_recibo FROM recibo WHERE id_periodo = %s)", (id_periodo,))
             conexion.execute("DELETE FROM recibo WHERE id_periodo = %s", (id_periodo,))
@@ -56,8 +57,8 @@ def periodo_temporal():
             conexion.execute("DELETE FROM periodo WHERE id_periodo = %s", (id_periodo,))
 
 
-def test_ciclo_semana_43(periodo_temporal):
-    id_periodo = periodo_temporal("02", 43, date(2026, 10, 19), date(2026, 10, 25), date(2026, 10, 24), 7)
+def test_ciclo_semana_temporal(periodo_temporal):
+    id_periodo = periodo_temporal("02", 50, date(2026, 12, 7), date(2026, 12, 13), date(2026, 12, 12), 7)
     nominas = Nomina(_sesion("nominas@teocintle.example", "Nominas2026raya"))
     direccion = Nomina(_sesion("direccion@teocintle.example", "Direccion2026"))
     supervisor = Nomina(_sesion("supervisor.planta@teocintle.example", "Planta2026sup"))
@@ -84,7 +85,7 @@ def test_ciclo_semana_43(periodo_temporal):
 
 
 def test_quincena_administracion(periodo_temporal):
-    id_periodo = periodo_temporal("04", 20, date(2026, 10, 16), date(2026, 10, 31), date(2026, 10, 30), 15)
+    id_periodo = periodo_temporal("04", 23, date(2026, 12, 1), date(2026, 12, 15), date(2026, 12, 15), 15)
     nominas = Nomina(_sesion("nominas@teocintle.example", "Nominas2026raya"))
     nominas.calcular(id_periodo)
     recibos = nominas.recibos(id_periodo)
@@ -92,6 +93,13 @@ def test_quincena_administracion(periodo_temporal):
     director = [r for r in recibos if r[1] == "T0001"][0]
     # 2,600 × 15 = 39,000 de sueldo; con ISR e IMSS el neto tiene que quedar abajo de lo bruto
     assert director[5] > Decimal("39000") and director[7] < director[5]
+
+
+def test_ni_el_superusuario_reabre_un_periodo_cerrado(periodo_temporal):
+    id_periodo = periodo_temporal("02", 51, date(2026, 12, 14), date(2026, 12, 20), date(2026, 12, 19), 7)
+    with _como_superusuario() as conexion:
+        with pytest.raises(psycopg.errors.CheckViolation, match="no puede pasar"):
+            conexion.execute("UPDATE periodo SET estado = 'CERRADO' WHERE id_periodo = %s", (id_periodo,))
 
 
 def test_horas_extra_triples_en_el_recibo_real():

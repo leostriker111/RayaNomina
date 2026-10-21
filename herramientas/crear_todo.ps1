@@ -38,4 +38,5 @@ Correr 'nomina'        '06_datos_prueba.sql'
 Correr 'nomina'        '07_vistas_y_permisos.sql'
 
 python (Join-Path $PSScriptRoot 'crear_usuarios_prueba.py')
+python (Join-Path $PSScriptRoot 'generar_csd_prueba.py')
 Write-Host 'Listo.'
