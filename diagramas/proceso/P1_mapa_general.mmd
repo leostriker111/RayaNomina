@@ -1,0 +1,19 @@
+---
+title: Proceso de nómina · mapa general (Teocintle Panadería con Raya)
+---
+flowchart LR
+    A["1 · Configurar<br/>empresa y políticas<br/><i>una sola vez</i>"] --> B["2 · Contratar<br/>alta de empleado,<br/>contrato y forma de pago"]
+    B --> C["3 · Registrar el periodo<br/>asistencia del checador<br/>e incidencias"]
+    C --> D["4 · Calcular<br/>percepciones, deducciones<br/>y neto a pagar"]
+    D --> E["5 · Revisar y autorizar"]
+    E -->|"hay errores"| C
+    E --> F["6 · Pagar<br/>archivo para el banco"]
+    F --> G["7 · Timbrar<br/>CFDI de nómina<br/>con el PAC"]
+    G --> H["8 · Entregar<br/>recibo PDF + XML<br/>por correo"]
+    H --> I["9 · Cerrar y reportar<br/>costo a Finanzas,<br/>pagos a IMSS, SAT y estado"]
+    I -->|"siguiente periodo"| C
+
+    classDef paso fill:#FFFFFF,stroke:#1F2937,stroke-width:1.4px,color:#111827
+    classDef unaVez fill:#F3F4F6,stroke:#1F2937,stroke-width:1.4px,color:#111827
+    class A,B unaVez
+    class C,D,E,F,G,H,I paso
