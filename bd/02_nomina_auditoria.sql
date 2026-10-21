@@ -31,8 +31,11 @@ CREATE TABLE bitacora_auditoria (
 COMMENT ON TABLE bitacora_auditoria IS '[Auditoría] Quién cambió qué y cuándo en las tablas sensibles; la llenan triggers';
 CREATE INDEX ix_bitacora_tabla ON bitacora_auditoria (tabla, id_registro);
 
+-- SECURITY DEFINER: la función corre con los permisos de su dueño (postgres), así
+-- puede escribir en la bitácora aunque el usuario de la app NO tenga permiso de
+-- escribir ahí. Resultado: la app no puede borrar ni falsear la bitácora.
 CREATE OR REPLACE FUNCTION registrar_auditoria() RETURNS trigger
-LANGUAGE plpgsql AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
     fila_antes   JSONB := NULL;
     fila_despues JSONB := NULL;

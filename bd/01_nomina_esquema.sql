@@ -333,7 +333,7 @@ CREATE TABLE credito (
     id_empleado      INTEGER       NOT NULL,
     tipo             VARCHAR(20)   NOT NULL CHECK (tipo IN ('INFONAVIT', 'FONACOT', 'PRESTAMO_EMPRESA',
                                                             'PENSION_ALIMENTICIA', 'DANO')),
-    numero_credito   VARCHAR(20),
+    numero_credito   VARCHAR(60),     -- número de crédito u oficio del juzgado
     forma_descuento  VARCHAR(10)   NOT NULL CHECK (forma_descuento IN ('PORCENTAJE', 'CUOTA_FIJA', 'VECES_UMA')),
     valor            NUMERIC(10,4) NOT NULL CHECK (valor > 0),
     monto_total      NUMERIC(12,2),
