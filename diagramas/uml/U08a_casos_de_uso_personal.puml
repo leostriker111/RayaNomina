@@ -1,0 +1,52 @@
+@startuml U08a_casos_de_uso_personal
+!include ../estilo.iuml
+title U08a · Casos de uso: configuración, personal e incidencias
+skinparam linetype polyline
+
+actor "Proveedor\n(soporte Raya)" as Proveedor
+actor "Director(a)" as Director
+actor "Recursos\nHumanos" as RH
+actor "Supervisor" as Supervisor
+actor "Empleado" as Empleado
+
+rectangle "Raya" {
+  usecase "CU-01 Registrar empresa\ny su CSD" as CU01
+  usecase "CU-02 Iniciar sesión" as CU02
+  usecase "CU-02b Cambiar contraseña" as CU02b
+  usecase "Administrar usuarios\ny roles" as CU17
+  usecase "CU-03 Dar de alta\nempleado" as CU03
+  usecase "CU-04 Consultar\nempleados" as CU04
+  usecase "CU-05 Cambiar datos\no salario" as CU05
+  usecase "CU-06 Dar de baja\nempleado" as CU06
+  usecase "CU-07 Registrar\ncontrato" as CU07
+  usecase "CU-08 Elegir forma\nde pago" as CU08
+  usecase "CU-09 Capturar\nincidencia" as CU09
+  usecase "CU-10 Aprobar o rechazar\nincidencia" as CU10
+  usecase "Validar RFC, CURP\ny NSS" as VAL
+  usecase "Enviar correo de\nforma de pago" as CORREO
+}
+
+Proveedor -- CU01
+Proveedor -- CU17
+Director -- CU17
+RH -- CU03
+RH -- CU04
+RH -- CU05
+RH -- CU06
+RH -- CU10
+RH -- CU08
+Supervisor -- CU09
+Empleado -- CU08
+
+CU03 ..> CU07 : <<include>>
+CU03 ..> VAL : <<include>>
+CU03 ..> CORREO : <<include>>
+CU05 ..> VAL : <<include>>
+CU02b ..> CU02 : <<extend>>
+
+note right of CU08
+  Art. 101 LFT: el trabajador ELIGE;
+  RH solo valida la CLABE y guarda
+  la evidencia del consentimiento.
+end note
+@enduml
