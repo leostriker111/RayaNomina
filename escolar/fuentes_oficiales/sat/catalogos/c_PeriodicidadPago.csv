@@ -1,0 +1,15 @@
+﻿Catálogo de tipos de periodicidad del pago.,,,
+Fecha inicio de vigencia,Fecha fin de vigencia,Versión,Revisión
+42736.0,,1.1,0.0
+c_PeriodicidadPago,Descripción,Fecha inicio de vigencia,Fecha fin de vigencia
+1.0,Diario,42675.0,
+2.0,Semanal,42675.0,
+3.0,Catorcenal,42675.0,
+4.0,Quincenal,42675.0,
+5.0,Mensual,42675.0,
+6.0,Bimestral,42675.0,
+7.0,Unidad obra,42675.0,
+8.0,Comisión,42675.0,
+9.0,Precio alzado,42675.0,
+10.0,Decenal,42754.0,
+99.0,Otra Periodicidad,42675.0,

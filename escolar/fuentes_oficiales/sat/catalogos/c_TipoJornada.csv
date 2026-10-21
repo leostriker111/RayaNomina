@@ -1,0 +1,13 @@
+﻿Catálogo de tipos de jornada laboral.,,,
+Fecha inicio de vigencia,Fecha fin de vigencia,Versión,Revisión
+42736.0,,1.0,A
+c_TipoJornada,Descripción,,
+1.0,Diurna,,
+2.0,Nocturna,,
+3.0,Mixta,,
+4.0,Por hora,,
+5.0,Reducida,,
+6.0,Continuada,,
+7.0,Partida,,
+8.0,Por turnos,,
+99.0,Otra Jornada,,

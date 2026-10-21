@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Lo que genera la app al usarse: recibos, XML timbrados, correos, expedientes.
+# Son datos, no código: viven en el almacén de archivos, no en el repositorio.
+almacen/
+buzon_pruebas/
+
+# Llaves privadas de prueba: se regeneran con herramientas/generar_csd_prueba.py
+*.key
+*.pem
+
+# Temporales de Office
+~$*
+*.tmp
