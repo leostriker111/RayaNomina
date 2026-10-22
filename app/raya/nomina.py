@@ -12,13 +12,14 @@ Cada método revisa el permiso de la sesión ANTES de tocar la base: si la panta
 olvidara esconder un botón, de todos modos no se podría.
 """
 from collections import defaultdict
+from datetime import datetime
 from decimal import Decimal
 
 import psycopg
 
 from raya import ajustes
-from raya.calculo import (Credito, Incidencias, Parametros, Politica, RangoCesantia, RenglonTarifa,
-                          Trabajador, calcular_recibo)
+from raya.calculo import (VERSION_DEL_MOTOR, Credito, Incidencias, Parametros, Politica, RangoCesantia,
+                          RenglonTarifa, Trabajador, calcular_recibo)
 
 
 class ErrorDeNomina(Exception):
@@ -106,8 +107,11 @@ class Nomina:
                              "AND fecha BETWEEN %s AND %s AND id_empleado IN "
                              "(SELECT id_empleado FROM recibo WHERE id_periodo = %s)",
                              (id_periodo, periodo["fecha_inicio"], periodo["fecha_fin"], id_periodo))
-            conexion.execute("UPDATE periodo SET estado = 'CALCULADO', motivo_rechazo = NULL WHERE id_periodo = %s",
-                             (id_periodo,))
+            # RNF-11: con qué se calculó, para poder reproducirlo años después
+            calculado_con = (f"motor {VERSION_DEL_MOTOR}; parámetros {periodo['anio']}; UMA {parametros.uma_diaria}; "
+                             f"SM {parametros.salario_minimo}; {datetime.now():%Y-%m-%d %H:%M}")
+            conexion.execute("UPDATE periodo SET estado = 'CALCULADO', motivo_rechazo = NULL, calculado_con = %s "
+                             "WHERE id_periodo = %s", (calculado_con, id_periodo))
         return avisos
 
     def _periodo(self, conexion, id_periodo):
@@ -156,14 +160,14 @@ class Nomina:
         """Activos de la periodicidad del periodo, contratados antes de que termine."""
         filas = conexion.execute(
             "SELECT e.id_empleado, e.numero_empleado, e.nombre || ' ' || e.primer_apellido, e.id_puesto, "
-            "       e.fecha_ingreso, c.salario_diario, t.horas_diarias "
+            "       e.fecha_ingreso, c.salario_diario, t.horas_diarias, c.sindicalizado "
             "FROM empleado e JOIN contrato c ON c.id_empleado = e.id_empleado AND c.vigente "
             "JOIN turno t ON t.id_turno = e.id_turno "
             "WHERE e.id_empresa = %s AND e.estatus = 'ACTIVO' AND c.periodicidad_pago = %s "
             "  AND e.fecha_ingreso <= %s ORDER BY e.numero_empleado",
             (self.sesion.id_empresa, periodo["periodicidad_pago"], periodo["fecha_fin"])).fetchall()
         claves = ["id_empleado", "numero_empleado", "nombre", "id_puesto", "fecha_ingreso", "salario_diario",
-                  "horas_jornada"]
+                  "horas_jornada", "sindicalizado"]
         return [dict(zip(claves, fila)) for fila in filas]
 
     def _armar_trabajador(self, conexion, datos, periodo):
@@ -191,13 +195,15 @@ class Nomina:
             fondo_ahorro=valores.get("FONDO_AHORRO", Decimal(0)),
             premio_puntualidad=valores.get("PREMIO_PUNTUALIDAD", Decimal(0)),
             premio_asistencia=valores.get("PREMIO_ASISTENCIA", Decimal(0)),
-            comision=valores.get("COMISION", Decimal(0)))
+            comision=valores.get("COMISION", Decimal(0)),
+            cuota_sindical=valores.get("CUOTA_SINDICAL", Decimal(0)))
         creditos = [Credito(*fila) for fila in conexion.execute(
             "SELECT tipo, forma_descuento, valor, saldo FROM credito "
             "WHERE id_empleado = %s AND activo AND fecha_inicio <= %s", (datos["id_empleado"], periodo["fecha_fin"]))]
         anios = _anios_cumplidos(datos["fecha_ingreso"], periodo["fecha_fin"])
         return Trabajador(salario_diario=datos["salario_diario"], horas_jornada=datos["horas_jornada"],
-                          anios_servicio=anios, politica=politica, creditos=creditos)
+                          anios_servicio=anios, politica=politica, creditos=creditos,
+                          sindicalizado=datos["sindicalizado"])
 
     def _incidencias(self, conexion, periodo):
         """Suma por trabajador las incidencias APROBADAS dentro de las fechas del periodo."""

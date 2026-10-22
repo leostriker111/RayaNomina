@@ -16,6 +16,9 @@ y el artículo de ley de donde sale.
 from dataclasses import dataclass, field
 from decimal import Decimal, ROUND_HALF_UP
 
+# Sube cada vez que cambia una regla del cálculo; se guarda en cada periodo calculado (RNF-11)
+VERSION_DEL_MOTOR = "1.1.0"
+
 CENTAVO = Decimal("0.01")
 CIEN = Decimal("100")
 DIAS_MES = Decimal("30.4")      # el SAT usa 30.4 días por mes para proporcionar tarifas
@@ -80,6 +83,7 @@ class Politica:
     premio_puntualidad: Decimal = Decimal(0)      # %
     premio_asistencia: Decimal = Decimal(0)       # %
     comision: Decimal = Decimal(0)                # % sobre ventas
+    cuota_sindical: Decimal = Decimal(0)          # % del sueldo, solo a sindicalizados
 
 
 @dataclass
@@ -112,6 +116,7 @@ class Trabajador:
     politica: Politica
     creditos: list = field(default_factory=list)
     acumulado_prima_vacacional_exenta: Decimal = Decimal(0)   # lo exento ya usado en el año
+    sindicalizado: bool = False                               # contrato.sindicalizado
 
 
 @dataclass
@@ -507,11 +512,14 @@ def _deducciones_por_prelacion(recibo, trabajador, dias_periodo, parametros):
     avisa) en vez de dejar el neto negativo. La pensión alimenticia nunca se difiere:
     va antes que todos los créditos.
     """
-    orden = ["PENSION_ALIMENTICIA", "INFONAVIT", "FONACOT", "PRESTAMO_EMPRESA", "DANO"]
+    orden = ["PENSION_ALIMENTICIA", "INFONAVIT", "FONACOT", "CUOTA_SINDICAL", "PRESTAMO_EMPRESA", "DANO"]
     excedente_minimo = max(recibo.salario_diario - parametros.salario_minimo, Decimal(0)) * recibo.dias_pagados
     tope_art_110 = redondear(porcentaje(excedente_minimo, 30))                      # fr. I: préstamos y daños
     usado_art_110 = Decimal(0)
     for tipo in orden:
+        if tipo == "CUOTA_SINDICAL":
+            _cuota_sindical(recibo, trabajador)
+            continue
         for credito in [c for c in trabajador.creditos if c.tipo == tipo]:
             monto = _monto_credito(credito, recibo, dias_periodo, parametros)
             if credito.saldo is not None:
@@ -534,6 +542,26 @@ def _deducciones_por_prelacion(recibo, trabajador, dias_periodo, parametros):
         if fondo <= recibo.neto:
             recibo.conceptos.append(Concepto("FONDO_AHORRO", "DEDUCCION", gravado=fondo,
                                              detalle=f"{politica.fondo_ahorro}% trabajador + {politica.fondo_ahorro}% empresa sobre {sueldo}"))
+
+
+def _cuota_sindical(recibo, trabajador):
+    """
+    Art. 110 fr. VI LFT: la cuota sindical ordinaria se descuenta solo al trabajador
+    SINDICALIZADO (lo dice su contrato) y solo si el sindicato la fijó en sus estatutos;
+    aquí es un % del sueldo del periodo. Como cualquier descuento que no es pensión,
+    si no alcanza el neto se difiere y se avisa.
+    """
+    porcentaje_cuota = trabajador.politica.cuota_sindical
+    if not trabajador.sindicalizado or porcentaje_cuota <= 0:
+        return
+    sueldo = _ya_descontado(recibo, "SUELDO")
+    cuota = redondear(porcentaje(sueldo, porcentaje_cuota))
+    if cuota > recibo.neto:
+        recibo.avisos.append(f"CUOTA_SINDICAL: no alcanza el neto ({recibo.neto}); se difiere {cuota}")
+        return
+    if cuota > 0:
+        recibo.conceptos.append(Concepto("CUOTA_SINDICAL", "DEDUCCION", gravado=cuota,
+                                         detalle=f"{porcentaje_cuota}% de sueldo {sueldo} (art. 110-VI LFT)"))
 
 
 def _costo_patronal(recibo, sbc, dias_pagados, imss_patron, parametros):

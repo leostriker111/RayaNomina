@@ -251,12 +251,17 @@ class Entrega:
             {"inicio": periodo["inicio"].strftime("%d/%m/%Y"), "fin": periodo["fin"].strftime("%d/%m/%Y"),
              "fecha_pago": periodo["fecha_pago"].strftime("%d/%m/%Y")},
             d["neto"], resultado.uuid, pdf, resultado.xml, nombre_base)
-        _, datos = correo.entregar(mensaje, d["correo"])
+        try:
+            modo, datos, llego_a = correo.entregar(mensaje, d["correo"])
+            estado = "ENVIADO"
+        except OSError:
+            # Sin red o SMTP caído: el recibo YA está timbrado; el correo se marca con error para reenviarlo
+            modo, datos, llego_a, estado = "REAL", bytes(mensaje), d["correo"], "ERROR"
         id_eml = almacen.guardar(conexion, empresa["id"], empresa["rfc"], periodo["anio"], "CORREO",
                                  nombre_base + ".eml", datos, "message/rfc822", self.sesion.id_usuario)
-        conexion.execute("INSERT INTO correo (id_empleado, id_cfdi, proposito, destinatario, asunto, estado, "
-                         "id_archivo_eml) VALUES (%s, %s, 'RECIBO', %s, %s, 'ENVIADO', %s)",
-                         (d["id_empleado"], id_cfdi, d["correo"], mensaje["Subject"], id_eml))
+        conexion.execute("INSERT INTO correo (id_empleado, id_cfdi, proposito, destinatario, asunto, estado, modo, "
+                         "    entregado_a, id_archivo_eml) VALUES (%s, %s, 'RECIBO', %s, %s, %s, %s, %s, %s)",
+                         (d["id_empleado"], id_cfdi, d["correo"], mensaje["Subject"], estado, modo, llego_a, id_eml))
 
     def cerrar(self, id_periodo):
         self._exigir("NOMINA_TIMBRAR")

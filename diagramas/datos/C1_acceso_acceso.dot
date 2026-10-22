@@ -1,0 +1,26 @@
+graph G {
+  graph [rankdir=TB, splines=polyline, nodesep=0.4, ranksep=0.6, fontname="Segoe UI", fontsize=18, labelloc=t, label=<<b>Modelo entidad-relación (Chen) · Acceso</b><br/><font point-size="11" color="#6B7280">(mín, máx) junto a cada entidad: cuántas veces participa en la relación</font>>, pad=0.3];
+  node [fontname="Segoe UI", fontsize=12, fontcolor="#1F2937", color="#1F2937", penwidth=1.2];
+  edge [color="#1F2937", fontname="Segoe UI", fontsize=10, penwidth=1.1, labeldistance=2.4];
+  "rel_nm_0" [shape=diamond, label="se concede en / concede", style=filled, fillcolor="#F9FAFB", margin="0.02,0.02", fontsize=11];
+  "rel_0" [shape=diamond, label="registra", style=filled, fillcolor="#F9FAFB", margin="0.02,0.02", fontsize=11];
+  "rel_3" [shape=diamond, label="desempeña", style=filled, fillcolor="#F9FAFB", margin="0.02,0.02", fontsize=11];
+  "intento_acceso" [shape=box, label="intento_acceso", style=filled, fillcolor="#E5E7EB", margin="0.2,0.1", fontsize=13];
+  "intento_acceso_pk0" [shape=ellipse, label=<<u>id_intento</u>>, fontsize=10, margin="0.04,0.02"];
+  "permiso" [shape=box, label="permiso", style=filled, fillcolor="#E5E7EB", margin="0.2,0.1", fontsize=13];
+  "permiso_pk0" [shape=ellipse, label=<<u>clave</u>>, fontsize=10, margin="0.04,0.02"];
+  "rol" [shape=box, label="rol", style=filled, fillcolor="#E5E7EB", margin="0.2,0.1", fontsize=13];
+  "rol_pk0" [shape=ellipse, label=<<u>id_rol</u>>, fontsize=10, margin="0.04,0.02"];
+  "usuario" [shape=box, label="usuario", style=filled, fillcolor="#E5E7EB", margin="0.2,0.1", fontsize=13];
+  "usuario_pk0" [shape=ellipse, label=<<u>id_usuario</u>>, fontsize=10, margin="0.04,0.02"];
+  "permiso" -- "rel_nm_0" [taillabel="(0,N)"];
+  "rel_nm_0" -- "rol" [headlabel="(0,N)"];
+  "usuario" -- "rel_0" [taillabel="(0,N)"];
+  "rel_0" -- "intento_acceso" [headlabel="(0,1)"];
+  "rol" -- "rel_3" [taillabel="(0,N)"];
+  "rel_3" -- "usuario" [headlabel="(1,1)"];
+  "intento_acceso" -- "intento_acceso_pk0";
+  "permiso" -- "permiso_pk0";
+  "rol" -- "rol_pk0";
+  "usuario" -- "usuario_pk0";
+}

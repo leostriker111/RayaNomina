@@ -188,6 +188,19 @@ def test_infonavit_en_veces_uma(parametros_2026, politica_teocintle):
     assert infonavit.importe == D("499.73")
 
 
+def test_cuota_sindical_solo_a_sindicalizados(parametros_2026, politica_teocintle):
+    # 1 % del sueldo semanal: 450 × 7 = 3,150 -> 31.50 (art. 110-VI LFT)
+    politica_teocintle.cuota_sindical = D(1)
+    sindicalizado = Trabajador(salario_diario=D("450.00"), horas_jornada=D(7), anios_servicio=3,
+                               politica=politica_teocintle, sindicalizado=True)
+    recibo = calcular_recibo(sindicalizado, 7, Incidencias(), parametros_2026)
+    cuota = next(c for c in recibo.conceptos if c.clave == "CUOTA_SINDICAL")
+    assert cuota.importe == D("31.50")
+    # El de confianza (no sindicalizado) no la paga aunque la política la tenga
+    recibo = calcular_recibo(_panadero(politica_teocintle), 7, Incidencias(), parametros_2026)
+    assert "CUOTA_SINDICAL" not in {c.clave for c in recibo.conceptos}
+
+
 def test_redondeo_mitad_hacia_arriba():
     assert redondear(D("2.345")) == D("2.35")
     assert redondear(D("2.344")) == D("2.34")

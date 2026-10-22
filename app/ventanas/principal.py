@@ -13,8 +13,10 @@ import customtkinter as ctk
 import psycopg
 
 from raya.acceso import Acceso, ErrorDeAcceso
+from raya.configuracion import Configuracion
 from raya.reportes import Reportes
 from ventanas import estilo
+from ventanas.pantalla_configuracion import PantallaConfiguracion
 from ventanas.pantalla_empleados import PantallaEmpleados
 from ventanas.pantalla_incidencias import PantallaIncidencias
 from ventanas.pantalla_nomina import PantallaNomina
@@ -27,6 +29,7 @@ MENU = [
     ("Incidencias", PantallaIncidencias, ("INCIDENCIAS_CAPTURAR", "INCIDENCIAS_APROBAR")),
     ("Nómina", PantallaNomina, ("NOMINA_CALCULAR", "NOMINA_AUTORIZAR", "NOMINA_TIMBRAR")),
     ("Reportes", PantallaReportes, ("REPORTES_VER", "NOMINA_AUTORIZAR")),
+    ("Configuración", PantallaConfiguracion, ("EMPRESA_REGISTRAR", "CATALOGOS_EDITAR", "USUARIOS_ADMINISTRAR")),
 ]
 
 
@@ -92,7 +95,12 @@ class Aplicacion(ctk.CTk):
         lateral.pack(side="left", fill="y")
         lateral.pack_propagate(False)
         ctk.CTkLabel(lateral, text="raya", font=(estilo.LETRA, 30, "bold"), text_color="white").pack(anchor="w", padx=22, pady=(22, 0))
-        ctk.CTkLabel(lateral, text="Teocintle Panadería", font=(estilo.LETRA, 12), text_color="#C7D2E0").pack(anchor="w", padx=22, pady=(0, 24))
+        empresa = Configuracion(self.sesion).empresa()
+        self.nombre_empresa = "Empresa sin registrar"
+        if empresa is not None:
+            self.nombre_empresa = empresa["nombre_comercial"] or empresa["razon_social"]
+        ctk.CTkLabel(lateral, text=self.nombre_empresa, font=(estilo.LETRA, 12), text_color="#C7D2E0",
+                     wraplength=180, justify="left").pack(anchor="w", padx=22, pady=(0, 24))
         self.botones_menu = {}
         for texto, pantalla, permisos in MENU:
             if permisos and not any(self.sesion.puede(p) for p in permisos):
@@ -114,7 +122,11 @@ class Aplicacion(ctk.CTk):
 
         self.contenido = ctk.CTkFrame(self.raiz, fg_color=estilo.FONDO, corner_radius=0)
         self.contenido.pack(side="left", fill="both", expand=True)
-        self.abrir("Inicio", None)
+        if empresa is None and self.sesion.puede("EMPRESA_REGISTRAR"):
+            # Instalación nueva: lo único que se puede hacer es registrar la empresa
+            self.abrir("Configuración", PantallaConfiguracion)
+        else:
+            self.abrir("Inicio", None)
 
     def abrir(self, texto, pantalla):
         for nombre, boton in self.botones_menu.items():
@@ -129,7 +141,7 @@ class Aplicacion(ctk.CTk):
     def pantalla_inicio(self):
         """Tarjetas de indicadores (las "tiles" de Fiori): lo primero que hay que atender."""
         estilo.encabezado(self.contenido, f"Hola, {self.sesion.nombre}",
-                          "Resumen de la nómina de Teocintle Panadería")
+                          f"Resumen de la nómina de {self.nombre_empresa}")
         try:
             datos = Reportes(self.sesion).indicadores()
         except psycopg.Error:

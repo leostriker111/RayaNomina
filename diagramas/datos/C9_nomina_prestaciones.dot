@@ -1,0 +1,30 @@
+graph G {
+  graph [rankdir=TB, splines=polyline, nodesep=0.4, ranksep=0.6, fontname="Segoe UI", fontsize=18, labelloc=t, label=<<b>Modelo entidad-relación (Chen) · Prestaciones</b><br/><font point-size="11" color="#6B7280">(mín, máx) junto a cada entidad: cuántas veces participa en la relación</font>>, pad=0.3];
+  node [fontname="Segoe UI", fontsize=12, fontcolor="#1F2937", color="#1F2937", penwidth=1.2];
+  edge [color="#1F2937", fontname="Segoe UI", fontsize=10, penwidth=1.1, labeldistance=2.4];
+  "puesto" [shape=box, label="puesto", color="#6B7280", fontcolor="#6B7280", margin="0.2,0.1"];
+  "prestacion_pk0" [shape=ellipse, label=<<u>id_prestacion</u>>, fontsize=10, margin="0.04,0.02"];
+  "rel_nm_0_at0" [shape=ellipse, label="valor", fontsize=10, margin="0.04,0.02"];
+  "rel_5" [shape=diamond, label="otorga", style=filled, fillcolor="#F9FAFB", margin="0.02,0.02", fontsize=11];
+  "rel_nm_0" [shape=diamond, label="goza / se personaliza en", style=filled, fillcolor="#F9FAFB", margin="0.02,0.02", fontsize=11];
+  "rel_nm_1_at0" [shape=ellipse, label="valor", fontsize=10, margin="0.04,0.02"];
+  "prestacion" [shape=box, label="prestacion", style=filled, fillcolor="#E5E7EB", margin="0.2,0.1", fontsize=13];
+  "concepto" [shape=box, label="concepto", color="#6B7280", fontcolor="#6B7280", margin="0.2,0.1"];
+  "rel_4" [shape=diamond, label="se paga como", style=filled, fillcolor="#F9FAFB", margin="0.02,0.02", fontsize=11];
+  "rel_nm_0_at1" [shape=ellipse, label="vigente_desde", fontsize=10, margin="0.04,0.02"];
+  "empleado" [shape=box, label="empleado", color="#6B7280", fontcolor="#6B7280", margin="0.2,0.1"];
+  "empresa" [shape=box, label="empresa", color="#6B7280", fontcolor="#6B7280", margin="0.2,0.1"];
+  "rel_nm_1" [shape=diamond, label="se ajusta en / recibe", style=filled, fillcolor="#F9FAFB", margin="0.02,0.02", fontsize=11];
+  "rel_nm_1" -- "rel_nm_1_at0";
+  "empleado" -- "rel_nm_0" [taillabel="(0,N)"];
+  "rel_nm_0" -- "rel_nm_0_at0";
+  "prestacion" -- "rel_nm_1" [taillabel="(0,N)"];
+  "rel_nm_0" -- "prestacion" [headlabel="(0,N)"];
+  "rel_nm_1" -- "puesto" [headlabel="(0,N)"];
+  "empresa" -- "rel_5" [taillabel="(0,N)"];
+  "prestacion" -- "prestacion_pk0";
+  "concepto" -- "rel_4" [taillabel="(0,N)"];
+  "rel_5" -- "prestacion" [headlabel="(1,1)"];
+  "rel_nm_0" -- "rel_nm_0_at1";
+  "rel_4" -- "prestacion" [headlabel="(1,1)"];
+}
