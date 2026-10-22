@@ -14,10 +14,12 @@ import psycopg
 
 from raya.acceso import Acceso, ErrorDeAcceso
 from raya.configuracion import Configuracion
+from raya.nomina import ErrorDeNomina, Nomina
 from raya.reportes import Reportes
 from ventanas import estilo
 from ventanas.pantalla_configuracion import PantallaConfiguracion
 from ventanas.pantalla_empleados import PantallaEmpleados
+from ventanas.pantalla_mis_recibos import PantallaMisRecibos
 from ventanas.pantalla_incidencias import PantallaIncidencias
 from ventanas.pantalla_nomina import PantallaNomina
 from ventanas.pantalla_reportes import PantallaReportes
@@ -29,6 +31,7 @@ MENU = [
     ("Incidencias", PantallaIncidencias, ("INCIDENCIAS_CAPTURAR", "INCIDENCIAS_APROBAR")),
     ("Nómina", PantallaNomina, ("NOMINA_CALCULAR", "NOMINA_AUTORIZAR", "NOMINA_TIMBRAR")),
     ("Reportes", PantallaReportes, ("REPORTES_VER", "NOMINA_AUTORIZAR")),
+    ("Mis recibos", PantallaMisRecibos, ("RECIBOS_PROPIOS",)),
     ("Configuración", PantallaConfiguracion, ("EMPRESA_REGISTRAR", "CATALOGOS_EDITAR", "USUARIOS_ADMINISTRAR")),
 ]
 
@@ -144,22 +147,31 @@ class Aplicacion(ctk.CTk):
 
     def pantalla_inicio(self):
         """Tarjetas de indicadores (las "tiles" de Fiori): lo primero que hay que atender."""
-        estilo.encabezado(self.contenido, f"Hola, {self.sesion.nombre}",
-                          f"Resumen de la nómina de {self.nombre_empresa}")
-        try:
-            datos = Reportes(self.sesion).indicadores()
-        except psycopg.Error:
-            return
+        subtitulo = f"Resumen de la nómina de {self.nombre_empresa}"
+        if self.sesion.puede("RECIBOS_PROPIOS"):
+            subtitulo = f"Tu nómina en {self.nombre_empresa}"
+        estilo.encabezado(self.contenido, f"Hola, {self.sesion.nombre}", subtitulo)
         fila = ctk.CTkFrame(self.contenido, fg_color="transparent")
         fila.pack(fill="x", padx=18, pady=10)
-        ultimo = datos["ultimo"]
-        tarjetas = [
-            ("Empleados activos", str(datos["activos"]), estilo.AZUL),
-            ("Periodos sin cerrar", str(datos["abiertos"]), estilo.AMBAR if datos["abiertos"] else estilo.VERDE),
-            ("Incidencias por aprobar", str(datos["pendientes"]), estilo.AMBAR if datos["pendientes"] else estilo.VERDE),
-            ("Contratos por vencer (15 días)", str(datos["por_vencer"]), estilo.ROJO if datos["por_vencer"] else estilo.VERDE),
-            ("Costo del último periodo", f"$ {ultimo[3]:,.0f}" if ultimo else "—", estilo.AZUL),
-        ]
+        if self.sesion.puede("RECIBOS_PROPIOS"):
+            # El empleado solo ve lo suyo: nunca indicadores de la empresa (costos, plantilla)
+            tarjetas = self._tarjetas_del_empleado()
+        else:
+            try:
+                datos = Reportes(self.sesion).indicadores()
+            except psycopg.Error:
+                return
+            ultimo = datos["ultimo"]
+            tarjetas = [
+                ("Empleados activos", str(datos["activos"]), estilo.AZUL),
+                ("Periodos sin cerrar", str(datos["abiertos"]), estilo.AMBAR if datos["abiertos"] else estilo.VERDE),
+                ("Incidencias por aprobar", str(datos["pendientes"]),
+                 estilo.AMBAR if datos["pendientes"] else estilo.VERDE),
+                ("Contratos por vencer (15 días)", str(datos["por_vencer"]),
+                 estilo.ROJO if datos["por_vencer"] else estilo.VERDE),
+            ]
+            if self.sesion.puede("REPORTES_VER") or self.sesion.puede("NOMINA_AUTORIZAR"):
+                tarjetas.append(("Costo del último periodo", f"$ {ultimo[3]:,.0f}" if ultimo else "—", estilo.AZUL))
         for titulo, valor, color in tarjetas:
             tarjeta = estilo.tarjeta(fila, width=200, height=120)
             tarjeta.pack(side="left", padx=6)
@@ -167,6 +179,19 @@ class Aplicacion(ctk.CTk):
             ctk.CTkLabel(tarjeta, text=titulo, font=(estilo.LETRA, 12), text_color=estilo.GRIS,
                          wraplength=170, justify="left").pack(anchor="w", padx=14, pady=(14, 0))
             ctk.CTkLabel(tarjeta, text=valor, font=(estilo.LETRA, 30, "bold"), text_color=color).pack(anchor="w", padx=14)
+
+    def _tarjetas_del_empleado(self):
+        """Lo único que ve el trabajador en su inicio: su último recibo."""
+        try:
+            recibos = Nomina(self.sesion).mis_recibos()
+        except (ErrorDeNomina, psycopg.Error):
+            recibos = []
+        if not recibos:
+            return [("Tu último recibo", "—", estilo.GRIS)]
+        ultimo = recibos[0]
+        return [("Tu último pago neto", f"$ {ultimo[6]:,.2f}", estilo.VERDE),
+                ("Fecha de pago", f"{ultimo[3]:%d/%m/%Y}", estilo.AZUL),
+                ("Recibos disponibles", str(len(recibos)), estilo.AZUL)]
 
 
 class RecuperarContrasena(ctk.CTkToplevel):

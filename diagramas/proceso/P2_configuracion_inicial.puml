@@ -1,64 +1,57 @@
 @startuml P2_configuracion_inicial
 !include ../estilo.iuml
-title P2 · Configuración inicial: de la app vacía al primer empleado listo para cobrar
+title P2 · Configuración inicial: de la aplicación vacía al primer empleado listo para cobrar
 
 |Proveedor Raya|
 start
-:Vender licencia y crear la
-**empresa cliente** (RFC, razón social,
-régimen fiscal, registro patronal IMSS,
-clase de riesgo, estado);
+:Instalar Raya y crear las bases
+(instalación vacía);
+:Registrar la **empresa cliente** (RFC, razón social,
+registro patronal IMSS, clase y prima de riesgo,
+estado, código postal, zona salarial, ISN);
+note right: Nacen con ella las prestaciones\nde ley en su mínimo
 :Cargar el **CSD** de la empresa
 (.cer + .key + contraseña);
-if (¿El CSD es válido y del mismo RFC?) then (no)
+if (¿El CSD abre, es vigente y del mismo RFC?) then (no)
   :Rechazar y pedir el CSD correcto;
   stop
 else (sí)
 endif
-:Crear el usuario **Director(a)**
-y entregar el acceso;
+:Crear el usuario de **Dirección**
+(contraseña temporal entregada en persona);
 
 |Director(a)|
-:Crear usuarios de RH, Nóminas,
+:Crear los usuarios de RH, Nóminas,
 Supervisores y Finanzas;
+:Asignar a cada supervisor sus áreas;
 
 |Recursos Humanos|
 :Dar de alta áreas y centros de costo,
-puestos, turnos y horarios;
-:Definir **política de prestaciones**
-(las de ley vienen activadas
-y se agregan las superiores);
-fork
-  :Capturar empleado a mano;
-fork again
-  :Importar plantilla de Excel;
-end fork
+puestos (tabulador) y turnos;
+:Ajustar la **política de prestaciones**
+(superiores a la ley, por puesto o empleado);
+:Recibir del trabajador su expediente y el
+**formato FP-01** con la forma de pago que eligió;
 repeat
-  :Validar RFC, CURP y NSS
-  (formato y dígito verificador);
-backward:Corregir los renglones
+  :Capturar empleado, contrato
+  y forma de pago;
+  :Validar RFC, CURP, NSS y CLABE
+  (formato y dígito verificador),
+  salario contra el mínimo y fechas del contrato;
+backward:Corregir los campos
 marcados con error;
 repeat while (¿Hay errores?) is (sí)
 ->no;
-:Registrar **contrato** (tipo, fecha,
-salario diario, jornada, puesto)
-y el **aviso de alta** al IMSS;
+:Registrar en una sola operación: empleado,
+contrato, historial salarial y cuenta de pago;
+:Presentar el aviso de alta al IMSS
+(fuera del sistema);
 
-|Sistema Raya|
-:Enviar correo al trabajador con el
-formulario de **forma de pago**;
-
-|Empleado|
-:Elegir banco y CLABE
-o pago en efectivo, y aceptar;
+|Supervisor(a)|
+:Entregar el **gafete con código QR**
+para el registro de asistencia;
 
 |Recursos Humanos|
-if (¿CLABE válida y titular correcto?) then (no)
-  :Pedir corrección al trabajador
-  (se le reenvía el formulario);
-  detach
-else (sí)
-endif
 :Empleado **activo**:
 entra al siguiente cálculo;
 stop

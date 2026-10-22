@@ -151,12 +151,19 @@ def paso_alta_con_forma_de_pago():
 def paso_checador():
     app.abrir("Incidencias", principal.PantallaIncidencias)
     foto("15_incidencias_y_checador")
+
+
+def paso_empleado():
+    entrar("empleado@teocintle.example", "Empleado2026demo")
+    foto("16_inicio_empleado")
+    app.abrir("Mis recibos", principal.PantallaMisRecibos)
+    foto("17_mis_recibos")
     app.destroy()
 
 
 pasos = [paso_login, paso_inicio, paso_empleados, paso_formulario, paso_incidencias, paso_nomina, paso_autorizacion,
          paso_reportes, paso_supervisor, paso_recuperar, paso_configuracion, paso_alta_con_forma_de_pago,
-         paso_checador]
+         paso_checador, paso_empleado]
 
 
 def siguiente(indice=0):

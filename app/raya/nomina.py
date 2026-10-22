@@ -77,6 +77,26 @@ class Nomina:
                 "ORDER BY array_position(ARRAY['PERCEPCION','OTRO_PAGO','DEDUCCION','PATRONAL'], tipo), clave",
                 (id_recibo,)).fetchall()
 
+    def mis_recibos(self):
+        """
+        RF-REC-04 · CU-19. El empleado ve SOLO sus recibos timbrados: el filtro es el
+        id_empleado de SU sesión, no un dato que venga de la pantalla (así nadie puede
+        pedir los recibos de otro cambiando un número).
+        """
+        self._exigir("RECIBOS_PROPIOS")
+        if self.sesion.id_empleado is None:
+            raise ErrorDeNomina("Tu usuario no está ligado a un empleado.")
+        with self._conectar() as conexion:
+            return conexion.execute(
+                "SELECT c.id_cfdi, p.fecha_inicio, p.fecha_fin, p.fecha_pago, r.total_percepciones, "
+                "       r.total_deducciones, r.neto, c.uuid, pdf.ruta_relativa, xml.ruta_relativa "
+                "FROM recibo r JOIN periodo p ON p.id_periodo = r.id_periodo "
+                "JOIN cfdi c ON c.id_recibo = r.id_recibo AND c.estado = 'TIMBRADO' "
+                "LEFT JOIN archivo pdf ON pdf.id_archivo = c.id_archivo_pdf "
+                "LEFT JOIN archivo xml ON xml.id_archivo = c.id_archivo_xml "
+                "WHERE r.id_empleado = %s AND p.fecha_pago >= current_date - INTERVAL '5 years' "
+                "ORDER BY p.fecha_pago DESC", (self.sesion.id_empleado,)).fetchall()
+
     # ------------------------------------------------------------------ cálculo
     def calcular(self, id_periodo):
         """

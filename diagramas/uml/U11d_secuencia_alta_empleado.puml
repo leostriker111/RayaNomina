@@ -8,14 +8,12 @@ actor "Recursos\nHumanos" as RH
 participant "Formulario\nde empleado" as F
 participant "Empleados\n(raya.empleados)" as EM
 participant "validaciones" as VA
-participant "correo" as CO
 database "nomina" as BD
-actor "Empleado" as T
 
-RH -> F : llena Datos personales\ny Puesto y contrato
+RH -> F : llena Datos personales, Puesto y contrato\ny Forma de pago (del formato FP-01 firmado)
 F -> EM : alta(datos)
 EM -> EM : _exigir("EMPLEADOS_EDITAR")
-EM -> VA : rfc_valido, curp_valida, nss_valido
+EM -> VA : rfc_valido, curp_valida, nss_valido,\nclabe_valida(clabe, banco)
 EM -> BD : SELECT salario mínimo del año\n(parametro_anual)
 alt hay errores (dígito verificador, salario bajo el mínimo,\ncontrato temporal sin fecha de fin...)
   EM --> F : ErrorDeNomina(todos los errores juntos)
@@ -25,9 +23,7 @@ else datos correctos
     EM -> BD : INSERT empleado
     EM -> BD : INSERT contrato (tipo, modalidad, salario)
     EM -> BD : INSERT historial_salario (motivo "Alta", SDI)
-    EM -> CO : correo_forma_de_pago(empleado, empresa)
-    CO --> T : correo: "elige cómo quieres\nrecibir tu pago" (art. 101 LFT)
-    EM -> BD : INSERT archivo (.eml) y correo
+    EM -> BD : INSERT cuenta_pago (método, CLABE,\nevidencia del consentimiento, art. 101 LFT)
   end
   alt la base rechaza (RFC o CURP repetidos, CHECK)
     BD --> EM : UniqueViolation / CheckViolation
