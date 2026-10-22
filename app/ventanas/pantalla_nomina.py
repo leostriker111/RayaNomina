@@ -190,6 +190,7 @@ class PedirContrasena(ctk.CTkToplevel):
 
     def __init__(self, padre):
         super().__init__(padre)
+        estilo.poner_icono(self)
         self.resultado = None
         self.title("Contraseña del CSD")
         self.geometry("380x190")

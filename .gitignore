@@ -9,6 +9,12 @@ __pycache__/
 almacen/
 buzon_pruebas/
 
+# El instalador compilado (pesa decenas de MB; se publica como "release", no en el código)
+instalador/
+
+# Configuración local: puede traer la contraseña del correo (ver herramientas/raya.ini.ejemplo)
+raya.ini
+
 # Llaves privadas de prueba: se regeneran con herramientas/generar_csd_prueba.py
 *.key
 *.pem

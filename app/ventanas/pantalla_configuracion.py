@@ -266,6 +266,7 @@ class Captura(ctk.CTkToplevel):
 
     def __init__(self, padre, titulo, campos, guardar, al_terminar):
         super().__init__(padre)
+        estilo.poner_icono(self)
         self.title(titulo)
         self.geometry(f"380x{150 + 62 * len(campos)}")
         self.configure(fg_color=estilo.FONDO)

@@ -109,6 +109,7 @@ class Formulario(ctk.CTkToplevel):
 
     def __init__(self, padre, empleados, catalogos, id_empleado, al_guardar):
         super().__init__(padre)
+        estilo.poner_icono(self)
         self.empleados, self.catalogos, self.id_empleado, self.al_guardar = empleados, catalogos, id_empleado, al_guardar
         self.title("Nuevo empleado" if id_empleado is None else "Editar empleado")
         self.geometry("760x640")
@@ -247,6 +248,7 @@ class FormaDePago(ctk.CTkToplevel):
 
     def __init__(self, padre, empleados, catalogos, id_empleado, al_guardar):
         super().__init__(padre)
+        estilo.poner_icono(self)
         self.empleados, self.id_empleado, self.al_guardar = empleados, id_empleado, al_guardar
         self.bancos = catalogos["bancos"]
         datos = empleados.obtener(id_empleado)

@@ -129,6 +129,7 @@ class Propuestas(ctk.CTkToplevel):
 
     def __init__(self, padre, propuestas, incidencias, al_terminar):
         super().__init__(padre)
+        estilo.poner_icono(self)
         self.propuestas, self.incidencias, self.al_terminar = propuestas, incidencias, al_terminar
         self.title("Propuestas del checador")
         self.geometry("900x520")
@@ -166,6 +167,7 @@ class Propuestas(ctk.CTkToplevel):
 class Captura(ctk.CTkToplevel):
     def __init__(self, padre, incidencias, al_guardar):
         super().__init__(padre)
+        estilo.poner_icono(self)
         self.incidencias, self.al_guardar = incidencias, al_guardar
         self.title("Capturar incidencia")
         self.geometry("520x520")

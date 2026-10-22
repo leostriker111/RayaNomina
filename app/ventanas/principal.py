@@ -38,6 +38,7 @@ class Aplicacion(ctk.CTk):
         super().__init__()
         ctk.set_appearance_mode("light")
         self.title("Raya · Nómina")
+        estilo.poner_icono(self)
         self.geometry("1280x720")          # cabe en una laptop de 1366 x 768
         self.minsize(1100, 640)
         self.configure(fg_color=estilo.FONDO)
@@ -176,6 +177,7 @@ class RecuperarContrasena(ctk.CTkToplevel):
 
     def __init__(self, padre, correo):
         super().__init__(padre)
+        estilo.poner_icono(self)
         self.title("Restablecer contraseña")
         self.geometry("400x470")
         self.transient(padre)
@@ -228,6 +230,7 @@ class CambiarContrasena(ctk.CTkToplevel):
 
     def __init__(self, padre, sesion):
         super().__init__(padre)
+        estilo.poner_icono(self)
         self.sesion = sesion
         self.title("Cambiar contraseña")
         self.geometry("380x330")

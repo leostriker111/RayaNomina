@@ -26,21 +26,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from raya.acceso import Acceso  # noqa: E402
-
-USUARIOS = [
-    ("soporte@raya.example", "Soporte Raya", "Soporte2026raya", 1, None, None),
-    ("direccion@teocintle.example", "Dirección General", "Direccion2026", 2, 1, 1),
-    ("rh@teocintle.example", "Recursos Humanos", "Personal2026rh", 3, 1, 3),
-    ("nominas@teocintle.example", "Nóminas", "Nominas2026raya", 4, 1, 4),
-    ("supervisor.planta@teocintle.example", "Supervisión de Planta", "Planta2026sup", 5, 1, 7),
-    ("supervisor.reparto@teocintle.example", "Supervisión de Reparto", "Reparto2026sup", 5, 1, 22),
-    ("gerente.centro@teocintle.example", "Gerencia Sucursal Centro", "Centro2026ger", 5, 1, 28),
-    ("gerente.angelopolis@teocintle.example", "Gerencia Sucursal Angelópolis", "Angelopolis2026", 5, 1, 33),
-    ("gerente.cholula@teocintle.example", "Gerencia Sucursal Cholula", "Cholula2026ger", 5, 1, 37),
-    ("finanzas@teocintle.example", "Finanzas", "Finanzas2026raya", 6, 1, 2),
-    ("empleado@teocintle.example", "Empleado de prueba", "Empleado2026demo", 7, 1, 10),
-]
+from usuarios_prueba import USUARIOS  # noqa: E402
 
 acceso = Acceso()
 for correo, nombre, contrasena, rol, empresa, empleado in USUARIOS:

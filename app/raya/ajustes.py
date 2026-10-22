@@ -26,11 +26,13 @@ if EMPAQUETADO:
     DATOS = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Raya"
     SAT = RECURSOS / "sat"
     LOGO_EMPRESA = RECURSOS / "marca" / "logo_teocintle.png"
+    ICONO = RECURSOS / "recursos" / "raya.ico"
 else:
     RECURSOS = RAIZ
     DATOS = RAIZ
     SAT = RAIZ / "escolar" / "fuentes_oficiales" / "sat"          # esquemas y XSLT oficiales del SAT
     LOGO_EMPRESA = RAIZ / "profesional" / "marca" / "logo_teocintle.png"
+    ICONO = RAIZ / "app" / "recursos" / "raya.ico"
 
 ARCHIVO_INI = DATOS / "raya.ini"
 _ini = configparser.ConfigParser()
