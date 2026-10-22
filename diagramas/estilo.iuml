@@ -72,6 +72,21 @@ skinparam node {
   BackgroundColor #FFFFFF
   BorderColor #1F2937
 }
+skinparam database {
+  BackgroundColor #FFFFFF
+  BorderColor #1F2937
+}
+skinparam artifact {
+  BackgroundColor #FFFFFF
+  BorderColor #1F2937
+}
+skinparam object {
+  BackgroundColor #FFFFFF
+  BorderColor #1F2937
+}
+skinparam participant {
+  BackgroundColor #FFFFFF
+}
 skinparam package {
   BackgroundColor #FFFFFF
   BorderColor #6B7280

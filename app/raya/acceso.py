@@ -5,6 +5,7 @@ Inicio de sesión y permisos (base nomina_acceso).
     sesion = acceso.entrar("nominas@teocintle.example", "...")
     sesion.puede("NOMINA_CALCULAR")   -> True / False
 """
+import secrets
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
@@ -13,6 +14,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
 
 from raya import ajustes
+from raya import correo as correo_modulo     # "correo" ya es el nombre del parámetro en todos los métodos
 
 
 class ErrorDeAcceso(Exception):
@@ -121,6 +123,60 @@ class Acceso:
                 raise ErrorDeAcceso("La contraseña actual no es correcta.")
             conexion.execute("UPDATE usuario SET hash_contrasena = %s, debe_cambiar_contrasena = FALSE "
                              "WHERE id_usuario = %s", (self.hasher.hash(nueva), id_usuario))
+
+    # ------------------------------------------------------------------ recuperación por código
+    def solicitar_codigo(self, correo):
+        """
+        "Olvidé mi contraseña", paso 1: manda un código de 6 dígitos al correo del usuario.
+        Responde SIEMPRE lo mismo, exista o no el correo, por la misma razón que entrar():
+        si respondiera distinto, serviría para averiguar qué correos están registrados.
+        Regresa el modo de entrega ('REAL', 'PRUEBA' o None si no se envió nada).
+        """
+        correo = correo.strip().lower()
+        with psycopg.connect(**ajustes.BASE_ACCESO) as conexion:
+            fila = conexion.execute("SELECT id_usuario, nombre FROM usuario WHERE correo = %s AND activo",
+                                    (correo,)).fetchone()
+            if fila is None:
+                self._anotar(conexion, correo, None, False, "código pedido: correo no registrado")
+                return None
+            id_usuario, nombre = fila
+            codigo = f"{secrets.randbelow(1_000_000):06d}"       # secrets: azar criptográfico, no random
+            conexion.execute("UPDATE codigo_recuperacion SET usado = TRUE WHERE id_usuario = %s AND NOT usado",
+                             (id_usuario,))                         # solo vale el último código
+            conexion.execute(
+                "INSERT INTO codigo_recuperacion (id_usuario, hash_codigo, vence_en) "
+                "VALUES (%s, %s, now() + make_interval(mins => %s))",
+                (id_usuario, self.hasher.hash(codigo), ajustes.MINUTOS_DE_VIGENCIA_DEL_CODIGO))
+            self._anotar(conexion, correo, id_usuario, False, "código de recuperación enviado")
+        mensaje = correo_modulo.correo_de_codigo(nombre, correo, codigo, ajustes.MINUTOS_DE_VIGENCIA_DEL_CODIGO)
+        modo, _, _ = correo_modulo.entregar(mensaje, correo)
+        return modo
+
+    def restablecer_con_codigo(self, correo, codigo, nueva):
+        """Paso 2: si el código es el último, no ha vencido y no se ha usado, cambia la contraseña."""
+        validar_contrasena(nueva)
+        correo = correo.strip().lower()
+        with psycopg.connect(**ajustes.BASE_ACCESO) as conexion:
+            fila = conexion.execute(
+                "SELECT c.id_codigo, c.hash_codigo, c.intentos, u.id_usuario FROM codigo_recuperacion c "
+                "JOIN usuario u USING (id_usuario) WHERE u.correo = %s AND NOT c.usado AND c.vence_en > now() "
+                "ORDER BY c.creado_en DESC LIMIT 1", (correo,)).fetchone()
+            if fila is None:
+                raise ErrorDeAcceso("El código no es válido o ya venció. Pide uno nuevo.")
+            id_codigo, hash_codigo, intentos, id_usuario = fila
+            try:
+                self.hasher.verify(hash_codigo, codigo.strip())
+            except (VerifyMismatchError, InvalidHashError):
+                intentos += 1
+                conexion.execute("UPDATE codigo_recuperacion SET intentos = %s, usado = %s WHERE id_codigo = %s",
+                                 (intentos, intentos >= ajustes.INTENTOS_POR_CODIGO, id_codigo))
+                conexion.commit()
+                raise ErrorDeAcceso("El código no es válido o ya venció. Pide uno nuevo.")
+            conexion.execute("UPDATE codigo_recuperacion SET usado = TRUE WHERE id_codigo = %s", (id_codigo,))
+            conexion.execute("UPDATE usuario SET hash_contrasena = %s, debe_cambiar_contrasena = FALSE, "
+                             "    intentos_fallidos = 0, bloqueado_hasta = NULL WHERE id_usuario = %s",
+                             (self.hasher.hash(nueva), id_usuario))
+            self._anotar(conexion, correo, id_usuario, True, "contraseña restablecida con código")
 
     def _sumar_fallo(self, conexion, id_usuario, intentos):
         intentos += 1

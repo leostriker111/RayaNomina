@@ -1,8 +1,8 @@
 ---
 title: "Especificación de Requerimientos de Software (SRS)"
 subtitle: "Raya · Sistema de nómina · versión 1.0 para Molinos y Hornos Teocintle, S.A. de C.V."
-author: "Raya Software · Análisis: Claude · Cliente: Leonardo Aguayo Lemus (Dirección General)"
-date: "21 de octubre de 2026 · documento v1.0 (borrador sujeto a la entrevista)"
+author: "Raya Software · Análisis: Claude Opus 5.5 (Anthropic) · Cliente: Leonardo Aguayo Lemus (Dirección General)"
+date: "21 de octubre de 2026 · Documento RS-NOM-01 · versión 2.0 (cerrada con la entrevista RS-NOM-00)"
 toc: true
 ---
 
@@ -93,7 +93,9 @@ huella SHA-256.
 
 - La empresa tributa en el régimen general de ley de personas morales (601).
 - Un solo registro patronal; clase de riesgo II (panificación) con prima inicial.
-- Mientras no haya respuestas a la entrevista, rigen las propuestas que ella contiene.
+- La empresa tiene sindicato; parte del personal operativo está sindicalizado.
+- La entrevista RS-NOM-00 quedó cerrada el 21 de octubre de 2026; sus resoluciones están
+  incorporadas en esta versión (cambios marcados con **[v2]**).
 
 # 3. Requerimientos funcionales
 
@@ -116,6 +118,8 @@ huella SHA-256.
 | RF-USR-03 | Cada usuario tiene un rol; cada rol, una lista de permisos (RN-40). Un supervisor queda ligado a una o más áreas y solo ve esas. | D | Pr |
 | RF-USR-04 | Contraseña mínima de 10 caracteres con letras y números; cambio obligatorio en el primer acceso. | Db | Pr |
 | RF-USR-05 | Toda alta, cambio o baja de datos sensibles (salario, cuenta bancaria, contrato) queda en una **bitácora de auditoría** con usuario, fecha, valor anterior y nuevo. | D | Pr |
+| RF-USR-06 | **[v2]** Recuperación de contraseña: el usuario pide un código de 6 dígitos que llega a su correo, vence en 15 minutos, se invalida tras 3 intentos o al usarse y se guarda solo como hash. La respuesta es la misma exista o no el correo. | D | Pr |
+| RF-USR-07 | **[v2]** El Proveedor y Dirección crean usuarios; el sistema genera una contraseña temporal que se muestra una sola vez y obliga a cambiarla. Ningún usuario se borra: se desactiva. | D | Pr |
 
 ## 3.3 Empleados y contratos (EMPL) — CRUD obligatorio
 
@@ -135,7 +139,7 @@ huella SHA-256.
 
 | ID | Requerimiento | Prioridad | Verif. |
 |---|---|---|---|
-| RF-PAG-01 | Al activar a un empleado, enviarle un correo con un enlace/formulario para elegir forma de pago: transferencia (banco y CLABE) o efectivo/cheque. | D | De |
+| RF-PAG-01 | **[v2]** La forma de pago (transferencia con banco y CLABE, efectivo o cheque) se captura en el **alta** del empleado, tal como la eligió en el formato que firma al contratarse; para cambiarla, el trabajador entrega un formato nuevo y Recursos Humanos lo registra. No se envía correo. | D | Pr |
 | RF-PAG-02 | Validar la CLABE (18 dígitos, dígito de control) y que los 3 primeros dígitos correspondan al banco elegido (catálogo c_Banco). | D | Pr |
 | RF-PAG-03 | Guardar la **evidencia del consentimiento** (fecha, medio, texto aceptado) conforme al art. 101 LFT. | D | In |
 
@@ -146,16 +150,18 @@ huella SHA-256.
 | RF-PRE-01 | Las prestaciones de ley (aguinaldo, vacaciones, prima vacacional, prima dominical, descanso obligatorio) vienen activadas y **no pueden quedar por debajo del mínimo legal**. | D | Pr |
 | RF-PRE-02 | Permitir prestaciones **superiores** por política (todos), por puesto o por empleado: más días de aguinaldo, mayor % de prima vacacional, vales de despensa, fondo de ahorro, premios de puntualidad y asistencia, seguro de gastos médicos, comisiones. | D | Pr |
 | RF-PRE-03 | Cada prestación tiene su clave SAT de percepción y su tratamiento: cuánto exenta de ISR y cuánto integra al SBC (RN-20 a RN-27). | D | Pr |
+| RF-PRE-04 | **[v2]** Sindicato: el contrato indica si el trabajador es sindicalizado; a ellos, y solo a ellos, se les descuenta la cuota sindical ordinaria (% del sueldo fijado en la política, RN-17). | D | Pr |
 
 ## 3.6 Asistencia e incidencias (INC)
 
 | ID | Requerimiento | Prioridad | Verif. |
 |---|---|---|---|
-| RF-INC-01 | Importar el archivo del reloj checador (número de empleado, fecha, hora de entrada, hora de salida) y guardarlo como **registro electrónico de jornada** (art. 132-XXXIV LFT). | D | Pr |
+| RF-INC-01 | **[v2]** Importar el registro de asistencia en **Excel (.xlsx) o CSV**, en dos formatos: lecturas de un **escáner QR** (`fecha_hora, codigo`) o jornadas de reloj checador (`numero_empleado, fecha, entrada, salida`); armar entradas y salidas (incluidos turnos que cruzan la medianoche) y guardarlas como **registro electrónico de jornada** (art. 132-XXXIV LFT), conservando el archivo original como evidencia. | D | Pr |
 | RF-INC-02 | Derivar automáticamente faltas, retardos y horas extra del registro, para que el supervisor las confirme. | Db | Pr |
 | RF-INC-03 | El supervisor captura incidencias de su área: falta, retardo, horas extra, incapacidad (con folio del IMSS y tipo), permiso con y sin goce, vacaciones, domingo trabajado, festivo trabajado, **daño o avería** (con descripción y monto). | D | Pr |
 | RF-INC-04 | RH aprueba o rechaza cada incidencia con comentario; solo las aprobadas afectan el cálculo. | D | Pr |
 | RF-INC-05 | Rechazar horas extra que excedan los límites semanales del año (RN-14) y avisar. | D | Pr |
+| RF-INC-06 | **[v2]** Imprimir gafetes con código QR (`RAYA-<número de empleado>`) y exportar el registro de jornada a Excel para entregarlo a la autoridad laboral. | D | De |
 
 ## 3.7 Cálculo (CAL)
 
@@ -201,6 +207,7 @@ huella SHA-256.
 | RF-REC-02 | Enviar a cada trabajador un **correo con formato** (asunto, saludo, resumen del periodo y neto) y los adjuntos PDF y XML. | D | De |
 | RF-REC-03 | Guardar XML y PDF en el almacén de archivos (RNF-08) y en la base solo su ruta, tamaño y SHA-256. | D | Pr |
 | RF-REC-04 | El empleado puede consultar y descargar sus recibos de los últimos 5 años. | Db | De |
+| RF-REC-05 | **[v2]** Los correos se envían en modo **PRUEBA** (buzón local) o **REAL** (servidor SMTP configurado en `raya.ini`, con opción de redirigir todo a una bandeja de revisión). Cada correo indica en su pie si es real o simulado y cada registro guarda su modo y a quién llegó. | D | Pr |
 
 ## 3.11 Reportes (REP)
 
@@ -233,12 +240,15 @@ Los valores numéricos de 2026 se toman de la tabla de parámetros (RF-EMP-05).
 | RN-14 | Horas extra: se pagan al **doble** hasta el límite semanal del año (9 h en 2026 y 2027, 10, 11, 12 hasta 2030), en máximo 4 h diarias y 4 días; las que lo excedan, hasta 4 más por semana, al **triple**. Jornada total ≤ 12 h diarias. | Arts. 66, 68 LFT; 4.º transitorio DOF 01-05-2026 |
 | RN-15 | Orden de prelación de deducciones: ISR, cuotas IMSS, pensión alimenticia, INFONAVIT, FONACOT, préstamos de la empresa, daños, fondo/caja de ahorro, otros. | Arts. 97, 110 LFT (práctica de prelación) |
 | RN-16 | Descuentos del art. 110 fr. I y IV: máximo 30 % del excedente del salario mínimo; préstamo máximo un mes de salario. FONACOT: máximo 20 % del salario. La pensión alimenticia no tiene ese tope y nunca se difiere. | Arts. 97, 110 LFT |
+| RN-17 | **[v2]** Cuota sindical ordinaria: se descuenta solo al trabajador sindicalizado, en el porcentaje fijado por los estatutos del sindicato; va después de FONACOT en la prelación y se difiere si no alcanza el neto. | Art. 110-VI LFT; c_TipoDeduccion 019 |
 | RN-20 | Horas extra: exentas de ISR al 100 % para quien gana el mínimo; para los demás, 50 % exento sin exceder 5 UMA por semana. | Art. 93-I LISR |
 | RN-21 | Aguinaldo exento hasta 30 UMA al año. | Art. 93-XIV LISR |
 | RN-22 | Prima vacacional y PTU exentas hasta 15 UMA al año cada una. | Art. 93-XIV LISR |
 | RN-23 | Prima dominical exenta hasta 1 UMA por domingo trabajado. | Art. 93-XIV LISR |
 | RN-24 | Previsión social (vales, fondo de ahorro): exenta, pero si la suma de sueldos más previsión social del año excede 7 UMA anuales, la previsión social exenta se limita a 1 UMA anual; el resto es gravado. | Art. 93, penúltimo párrafo LISR |
 | RN-25 | Prima de antigüedad, indemnizaciones y pagos por separación: exentos hasta 90 UMA por año de servicio. | Art. 93-XIII LISR |
+| RN-26 | **[v2]** PTU: el 10 % de la renta gravable se reparte en dos mitades, una por días trabajados y otra por salarios devengados en el ejercicio; tope de tres meses de salario por trabajador; no participan directores ni gerentes generales, ni eventuales con menos de 60 días. Se paga a más tardar en mayo. | Arts. 117, 122, 123, 127 LFT |
+| RN-27 | **[v2]** Pagos extraordinarios (aguinaldo, PTU): ISR por diferencia — ISR del mes con el sueldo ordinario más la parte gravada, menos el ISR del mes sin ella; se timbran como nómina extraordinaria (TipoNomina E, periodicidad 99). | Art. 96 LISR; Guía de llenado del complemento de nómina |
 | RN-30 | SDI = salario diario × factor de integración; factor = 1 + (días de aguinaldo + días de vacaciones × % prima vacacional) / 365. SBC = SDI + variables del bimestre anterior; tope 25 UMA; piso: salario mínimo. No integran: despensa hasta 40 % UMA, premios de puntualidad y asistencia hasta 10 % del SBC cada uno, fondo de ahorro con aportación igual, horas extra dentro de los límites legales. | Arts. 27, 28 LSS |
 | RN-31 | Cuotas IMSS 2026 (sobre SBC salvo indicación): Enfermedad y maternidad cuota fija 20.40 % de la UMA (patrón); excedente de 3 UMA 1.10 % patrón / 0.40 % obrero; prestaciones en dinero 0.70 % / 0.25 %; gastos médicos de pensionados 1.05 % / 0.375 %; invalidez y vida 1.75 % / 0.625 %; guarderías 1 % patrón; riesgo de trabajo = prima de la empresa (patrón); retiro 2 % patrón; cesantía y vejez patrón 3.150 % a 7.513 % según rango de SBC (tabla 2026), obrero 1.125 %; INFONAVIT 5 % patrón. | Arts. 25, 71-73, 106, 107, 147, 168, 211 LSS; transitorios DOF 20-12-2001 y 16-12-2020; art. 29 LINFONAVIT |
 | RN-32 | ISN Puebla: 3 % sobre el total de remuneraciones (costo patronal, no se descuenta al trabajador). | Ley de Hacienda del Estado de Puebla |
@@ -259,12 +269,15 @@ Los valores numéricos de 2026 se toman de la tabla de parámetros (RF-EMP-05).
 | RNF-09 | **Respaldo:** script de respaldo diario de ambas bases (`pg_dump`) y del almacén. | Db | De |
 | RNF-10 | **Legal:** aviso de privacidad y tratamiento de datos personales conforme a la LFPDPPP; los datos de prueba son ficticios. | D | In |
 | RNF-11 | **Trazabilidad:** cada cálculo guarda la versión de parámetros y de reglas con que se hizo, para poder reproducirlo. | D | Pr |
+| RNF-12 | **[v2] Distribución:** ejecutable para Windows con ícono propio e instalador que no requiere permisos de administrador; puede crear las bases de datos en modo demostración o vacío. La configuración (`raya.ini`) y el almacén sobreviven a una reinstalación. | D | De |
 
 # 6. Requerimientos de interfaces externas
 
 | Interfaz | Formato | Dirección |
 |---|---|---|
-| Reloj checador | CSV: `num_empleado,fecha,entrada,salida` | Entrada |
+| Escáner QR + Excel **[v2]** | .xlsx o .csv: `fecha_hora,codigo` (una lectura por renglón) | Entrada |
+| Reloj checador | .xlsx o .csv: `numero_empleado,fecha,entrada,salida` | Entrada |
+| Servidor de correo **[v2]** | SMTP con STARTTLS (opcional; si no hay, buzón de pruebas) | Salida |
 | Plantilla de empleados | Excel (.xlsx) con encabezados fijos | Entrada |
 | PAC (simulado) | XML CFDI sellado → XML con TimbreFiscalDigital | Ida y vuelta |
 | Banco (dispersión) | Texto de ancho fijo por banco | Salida |
@@ -273,16 +286,29 @@ Los valores numéricos de 2026 se toman de la tabla de parámetros (RF-EMP-05).
 
 # 7. Matriz de trazabilidad (resumen)
 
-| Requerimiento | Caso de uso | Tablas | Módulo de código | Prueba |
-|---|---|---|---|---|
-| RF-EMP-01..03 | CU-01 Registrar empresa | empresa, certificado | `configuracion` | test_rfc, test_csd |
-| RF-USR-01..03 | CU-02 Iniciar sesión | usuario, rol, permiso, intento_acceso | `acceso` | test_acceso |
-| RF-EMPL-01..05 | CU-03..06 CRUD empleados | empleado, historial_salario | `empleados` | test_empleados |
-| RF-EMPL-06 | CU-07 Registrar contrato | contrato | `empleados` | test_contrato |
-| RF-PAG-01..03 | CU-08 Elegir forma de pago | cuenta_pago | `pagos` | test_clabe |
-| RF-INC-01..05 | CU-09, CU-10 Incidencias | registro_jornada, incidencia | `incidencias` | test_incidencias |
-| RF-CAL-01..10 | CU-11 Calcular prenómina | periodo, recibo, recibo_concepto | `calculo` | test_isr, test_imss, test_recibo |
-| RF-AUT-01..03 | CU-12 Autorizar, CU-13 Dispersar | periodo, dispersion | `pagos` | test_dispersion |
-| RF-CFD-01..05 | CU-14 Timbrar | cfdi, archivo | `cfdi`, `pac_simulado` | test_cfdi_xsd, test_sello |
-| RF-REC-01..03 | CU-15 Entregar recibo | archivo, correo_enviado | `recibos` | test_pdf, test_correo |
-| RF-REP-01..03 | CU-16 Reportes | (vistas) | `reportes` | test_costo |
+
+| Requerimiento | Caso de uso | Tablas | Módulo de código | Prueba | Estado |
+|---|---|---|---|---|---|
+| RF-EMP-01..04 | CU-01, CU-22 | empresa, certificado_csd, area, puesto, turno, prestacion | `configuracion` | `test_configuracion` | Cumplido |
+| RF-EMP-05 | — | parametro_anual, valor_uma, tarifa_isr, cuota_imss, cuota_cesantia | `bd/04_parametros_2026.sql` | Inspección | Cumplido |
+| RF-USR-01..05 | CU-02, CU-02b | usuario, rol, permiso, rol_permiso, intento_acceso, bitacora_auditoria | `acceso` | `test_acceso`, `test_datos_en_bd` | Cumplido |
+| RF-USR-06 | CU-20 | codigo_recuperacion | `acceso`, `correo` | `test_acceso` | Cumplido |
+| RF-USR-07 | CU-17 | usuario, area_supervisor | `configuracion.Usuarios` | `test_configuracion` | Cumplido |
+| RF-EMPL-01..06 | CU-03..CU-07 | empleado, contrato, historial_salario | `empleados`, `validaciones` | `test_validaciones`, `test_datos_en_bd` | Cumplido |
+| RF-EMPL-07 | — | v_contratos_por_vencer | `reportes.indicadores` | Captura 02 | Cumplido |
+| RF-EMPL-08, 09 | — | archivo, documento | — | — | Versión 1.1 |
+| RF-PAG-01..03 | CU-03, CU-08 | cuenta_pago, banco | `empleados._guardar_cuenta` | `test_validaciones` | Cumplido |
+| RF-PRE-01..04 | — | prestacion, prestacion_puesto, prestacion_empleado | `nomina._armar_trabajador`, `calculo` | `test_calculo`, `test_datos_en_bd` | Cumplido |
+| RF-INC-01, 02, 06 | CU-21 | registro_jornada, archivo | `checador` | `test_checador` | Cumplido |
+| RF-INC-03..05 | CU-09, CU-10 | incidencia, tipo_incidencia | `incidencias`, `calculo` | `test_ciclo_nomina`, `test_calculo` | Cumplido |
+| RF-CAL-01..09 | CU-11 | periodo, recibo, recibo_concepto | `nomina`, `calculo` | `test_calculo`, `test_ciclo_nomina` | Cumplido |
+| RF-CAL-02, 12 (aguinaldo, PTU) | CU-11 | periodo (tipo E), recibo | `nomina._calcular_extraordinaria`, `calculo` | `test_calculo`, `test_ciclo_nomina` | Cumplido |
+| RF-CAL-10, 11 | — | — | — | — | Versión 1.1 |
+| RF-AUT-01..03 | CU-12, CU-13 | periodo, dispersion | `nomina`, `entrega.dispersar` | `test_ciclo_nomina`, `test_permisos` | Cumplido |
+| RF-CFD-01..05 | CU-14 | cfdi, archivo | `cfdi`, `pac_simulado`, `entrega.timbrar` | `test_cfdi`, `test_ciclo_nomina` | Cumplido |
+| RF-CFD-06 | — | cfdi (motivo, sustituto) | — | — | Versión 1.1 (el esquema ya lo soporta) |
+| RF-REC-01..03, 05 | CU-15 | archivo, correo | `recibo_pdf`, `correo`, `almacen` | Demostración | Cumplido |
+| RF-REC-04 | CU-19 | recibo, cfdi | `nomina.mis_recibos` | `test_permisos` | Cumplido |
+| RF-REP-01, 04 | CU-16 | v_costo_periodo | `reportes` | `test_permisos`, captura 08 | Cumplido |
+| RF-REP-02, 03 | — | — | — | — | Versión 1.1 |
+

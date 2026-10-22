@@ -41,11 +41,12 @@ class Entrega:
 
     def _periodo(self, conexion, id_periodo, estado_requerido):
         fila = conexion.execute("SELECT anio, fecha_inicio, fecha_fin, fecha_pago, dias_pago, estado, "
-                                "periodicidad_pago FROM periodo WHERE id_periodo = %s AND id_empresa = %s",
+                                "periodicidad_pago, tipo_nomina FROM periodo WHERE id_periodo = %s AND id_empresa = %s",
                                 (id_periodo, self.sesion.id_empresa)).fetchone()
         if fila is None:
             raise ErrorDeNomina("No existe ese periodo.")
-        periodo = dict(zip(["anio", "inicio", "fin", "fecha_pago", "dias", "estado", "periodicidad"], fila))
+        periodo = dict(zip(["anio", "inicio", "fin", "fecha_pago", "dias", "estado", "periodicidad", "tipo_nomina"],
+                           fila))
         if periodo["estado"] != estado_requerido:
             raise ErrorDeNomina(f"El periodo está {periodo['estado']}; para esto debe estar {estado_requerido}.")
         return periodo
@@ -186,7 +187,10 @@ class Entrega:
             receptor_cp=d["cp"], curp=d["curp"], nss=d["nss"], fecha_ingreso=d["fecha_ingreso"].isoformat(),
             antiguedad=f"P{semanas}W", tipo_contrato=d["contrato"], tipo_jornada=d["jornada"],
             numero_empleado=d["numero"], departamento=d["area"], puesto=d["puesto"],
-            riesgo_puesto=str(int(d["riesgo"])), periodicidad=d["periodicidad"],
+            riesgo_puesto=str(int(d["riesgo"])),
+            # Extraordinaria (aguinaldo, PTU): el SAT pide TipoNomina E con periodicidad 99 "otra"
+            periodicidad="99" if periodo["tipo_nomina"] == "E" else d["periodicidad"],
+            tipo_nomina=periodo["tipo_nomina"],
             clabe=d["clabe"] if d["metodo"] == "TRANSFERENCIA" else None, sbc=d["sbc"], sdi=d["sdi"],
             entidad=empresa["entidad"], fecha_pago=periodo["fecha_pago"].isoformat(),
             fecha_inicial=periodo["inicio"].isoformat(), fecha_final=periodo["fin"].isoformat(),
@@ -251,12 +255,17 @@ class Entrega:
             {"inicio": periodo["inicio"].strftime("%d/%m/%Y"), "fin": periodo["fin"].strftime("%d/%m/%Y"),
              "fecha_pago": periodo["fecha_pago"].strftime("%d/%m/%Y")},
             d["neto"], resultado.uuid, pdf, resultado.xml, nombre_base)
-        _, datos = correo.entregar(mensaje, d["correo"])
+        try:
+            modo, datos, llego_a = correo.entregar(mensaje, d["correo"])
+            estado = "ENVIADO"
+        except OSError:
+            # Sin red o SMTP caído: el recibo YA está timbrado; el correo se marca con error para reenviarlo
+            modo, datos, llego_a, estado = "REAL", bytes(mensaje), d["correo"], "ERROR"
         id_eml = almacen.guardar(conexion, empresa["id"], empresa["rfc"], periodo["anio"], "CORREO",
                                  nombre_base + ".eml", datos, "message/rfc822", self.sesion.id_usuario)
-        conexion.execute("INSERT INTO correo (id_empleado, id_cfdi, proposito, destinatario, asunto, estado, "
-                         "id_archivo_eml) VALUES (%s, %s, 'RECIBO', %s, %s, 'ENVIADO', %s)",
-                         (d["id_empleado"], id_cfdi, d["correo"], mensaje["Subject"], id_eml))
+        conexion.execute("INSERT INTO correo (id_empleado, id_cfdi, proposito, destinatario, asunto, estado, modo, "
+                         "    entregado_a, id_archivo_eml) VALUES (%s, %s, 'RECIBO', %s, %s, %s, %s, %s, %s)",
+                         (d["id_empleado"], id_cfdi, d["correo"], mensaje["Subject"], estado, modo, llego_a, id_eml))
 
     def cerrar(self, id_periodo):
         self._exigir("NOMINA_TIMBRAR")

@@ -14,6 +14,8 @@ from tkinter import ttk
 
 import customtkinter as ctk
 
+from raya import ajustes
+
 AZUL = "#1E3A5F"          # color principal de Raya
 AZUL_CLARO = "#2C5282"
 VERDE = "#38A169"         # pagado, aprobado, correcto
@@ -30,8 +32,21 @@ LETRA = "Segoe UI"
 COLOR_DE_ESTADO = {
     "ABIERTO": GRIS, "CALCULADO": AZUL_CLARO, "EN_AUTORIZACION": AMBAR, "RECHAZADO": ROJO,
     "AUTORIZADO": VERDE, "PAGADO": VERDE, "TIMBRADO": AZUL, "CERRADO": GRIS,
-    "CAPTURADA": AMBAR, "APROBADA": VERDE, "RECHAZADA": ROJO, "BAJA": ROJO,   # ACTIVO va sin color: es lo normal
+    "CAPTURADA": AMBAR, "RECHAZADA": ROJO, "BAJA": ROJO, "BLOQUEADO": ROJO,
+    # ACTIVO y APROBADA van sin color: son lo normal, y si todo se pinta nada resalta
 }
+
+
+def poner_icono(ventana):
+    """
+    El ícono de Raya en la barra de título. En un CTkToplevel hay que ponerlo un poco
+    DESPUÉS de crearlo: CustomTkinter pone el suyo a los 200 ms y taparía el nuestro.
+    """
+    if not ajustes.ICONO.exists():
+        return
+    ventana.iconbitmap(str(ajustes.ICONO))
+    if isinstance(ventana, ctk.CTkToplevel):
+        ventana.after(250, lambda: ventana.iconbitmap(str(ajustes.ICONO)))
 
 
 def preparar_tablas():

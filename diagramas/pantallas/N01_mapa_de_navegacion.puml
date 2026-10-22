@@ -1,0 +1,47 @@
+@startuml N01_mapa_de_navegacion
+!include ../estilo.iuml
+title N01 · Mapa de navegación: qué pantallas ve cada rol
+hide empty description
+skinparam linetype polyline
+skinparam nodesep 35
+skinparam ranksep 60
+
+state "Acceso\n(correo + contraseña)" as LOGIN
+state "Recuperar contraseña\n(código al correo)" as RECUPERAR
+state "Cambiar contraseña\n(obligatorio la 1.ª vez)" as CAMBIO
+state "Inicio\n(tarjetas según el rol)" as INICIO
+state "Configuración\n(empresa, CSD, catálogos, usuarios)" as CONFIG
+state "Empleados\n(lista, búsqueda, bajas)" as EMP
+state "Formulario de empleado\n(personales | contrato | pago)" as FORM
+state "Cambio de forma de pago" as PAGO
+state "Incidencias\n(lista y checador QR)" as INC
+state "Capturar incidencia\no propuestas del checador" as CAP
+state "Nómina\n(periodos, recibos, desglose)" as NOM
+state "Aguinaldo o PTU\n(nómina extraordinaria)" as EXTRA
+state "Contraseña del CSD\n(al timbrar)" as CSD
+state "Reportes\n(costo por área, Excel)" as REP
+state "Mis recibos\n(PDF y XML propios)" as MIOS
+
+[*] --> LOGIN
+LOGIN --> RECUPERAR : ¿Olvidaste tu contraseña?
+LOGIN --> CAMBIO : debe cambiarla
+LOGIN --> INICIO : acceso correcto
+CAMBIO --> INICIO
+INICIO --> CONFIG : Proveedor, Dirección, RH
+INICIO --> EMP : RH, Dirección, Nóminas
+EMP --> FORM : Nuevo / Editar (RH)
+EMP --> PAGO : Forma de pago (RH)
+INICIO --> INC : Supervisor, RH
+INC --> CAP : Capturar / Importar
+INICIO --> NOM : Nóminas, Dirección
+NOM --> EXTRA : Nóminas
+NOM --> CSD : Timbrar (Nóminas)
+INICIO --> REP : Finanzas, Dirección, Nóminas
+INICIO --> MIOS : Empleado
+
+note right of INICIO
+  El menú lateral se arma con los permisos del rol:
+  la opción que el rol no tiene ni siquiera aparece,
+  y el servicio lo vuelve a revisar antes de tocar la base.
+end note
+@enduml

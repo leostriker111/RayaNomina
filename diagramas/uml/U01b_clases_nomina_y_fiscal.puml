@@ -1,0 +1,108 @@
+@startuml U01b_clases_nomina_y_fiscal
+!include ../estilo.iuml
+title U01b · Clases del dominio: asistencia, nómina y comprobantes fiscales
+hide methods
+hide circle
+skinparam linetype polyline
+skinparam nodesep 55
+skinparam ranksep 80
+
+' Fila de catálogos arriba; la del empleado con su asistencia y el periodo;
+' debajo el recibo y sus hijos; al final los archivos. Las líneas largas se evitan
+' poniendo juntos a los que se relacionan en la misma fila.
+
+class TipoIncidencia {
+  clave
+  efecto : DESCUENTA_DIA | PAGA_ADICIONAL | ...
+  unidad : DIAS | HORAS | PESOS
+}
+class ParametroAnual {
+  anio
+  salario_minimo
+  horas_extra_max
+}
+class RegistroJornada {
+  entrada
+  salida
+  origen : CHECADOR | MANUAL
+}
+class Empleado {
+  numero_empleado
+  rfc / curp / nss
+}
+class Incidencia {
+  fecha
+  cantidad
+  estado : CAPTURADA | APROBADA | RECHAZADA
+  capturada_por <> revisada_por
+}
+class Periodo {
+  periodicidad : semanal | quincenal
+  anio / numero
+  fecha_inicio / fecha_fin / fecha_pago
+  {field} estado : máquina de estados E1
+}
+class Recibo {
+  dias_pagados
+  sdi / sbc
+  total_percepciones
+  total_deducciones
+  neto >= 0
+  costo_patronal
+}
+class Dispersion {
+  clave_banco
+  numero_registros
+  importe_total
+}
+class Concepto {
+  clave
+  tipo : PERCEPCION | DEDUCCION | OTRO_PAGO | PATRONAL
+  clave_sat
+  orden_prelacion
+}
+class ReciboConcepto {
+  importe_gravado
+  importe_exento
+  {field} detalle : la fórmula con números
+}
+class Cfdi {
+  serie / folio
+  uuid
+  {field} estado : máquina de estados E3
+  numero_certificado
+}
+class Correo {
+  proposito : RECIBO | FORMA_PAGO
+  destinatario
+  estado
+}
+class Archivo {
+  categoria
+  ruta_relativa
+  sha256
+}
+
+Empleado "1" -left- "0..*" RegistroJornada : checa >
+Empleado "1" -right- "0..*" Incidencia : presenta >
+Incidencia "0..*" -right- "0..1" Periodo : se aplica en >
+TipoIncidencia "1" -down- "0..*" Incidencia : clasifica >
+ParametroAnual "1" -down- "0..*" Periodo : se calcula con <
+Empleado "1" -down- "0..*" Recibo : cobra >
+Periodo "1" *-down- "0..*" Recibo : incluye >
+Periodo "1" *-down- "0..*" Dispersion : paga con >
+Recibo "1" *-down- "1..*" ReciboConcepto : desglosa >
+Concepto "1" -right- "0..*" ReciboConcepto : aparece en >
+Recibo "1" -down- "0..*" Cfdi : ampara <
+Cfdi "0..1" -down- "0..*" Correo : entrega <
+Cfdi "1" -down- "0..2" Archivo : XML y PDF en >
+Dispersion "1" -down- "1" Archivo : se guarda en >
+
+note as N1
+  <b>Recibo</b> es la entidad asociativa periodo-empleado:
+  un recibo por trabajador por periodo.
+  <b>Cfdi</b>: un recibo puede tener CFDI rechazados o
+  cancelados, pero solo UNO vigente (índice único
+  parcial sobre SELLADO y TIMBRADO).
+end note
+@enduml

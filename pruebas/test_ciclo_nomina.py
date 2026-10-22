@@ -44,12 +44,18 @@ def periodo_temporal():
         creados.append(id_periodo)
         return id_periodo
 
+    crear.registrar = creados.append        # para los periodos que abre la propia aplicación
     yield crear
     with _como_superusuario() as conexion:
         # Modo de mantenimiento: apaga los triggers SOLO en esta transacción, para poder
         # borrar un periodo de prueba que ya quedó autorizado (la app nunca puede hacer esto).
         conexion.execute("SET LOCAL session_replication_role = replica")
         for id_periodo in creados:
+            recibos = "(SELECT id_recibo FROM recibo WHERE id_periodo = %s)"
+            conexion.execute(f"DELETE FROM correo WHERE id_cfdi IN (SELECT id_cfdi FROM cfdi WHERE id_recibo IN "
+                             f"{recibos})", (id_periodo,))
+            conexion.execute(f"DELETE FROM cfdi WHERE id_recibo IN {recibos}", (id_periodo,))
+            conexion.execute("DELETE FROM dispersion WHERE id_periodo = %s", (id_periodo,))
             conexion.execute("DELETE FROM recibo_concepto WHERE id_recibo IN "
                              "(SELECT id_recibo FROM recibo WHERE id_periodo = %s)", (id_periodo,))
             conexion.execute("DELETE FROM recibo WHERE id_periodo = %s", (id_periodo,))
@@ -82,6 +88,80 @@ def test_ciclo_semana_temporal(periodo_temporal):
     direccion.autorizar(id_periodo)
     with pytest.raises(ErrorDeNomina):
         nominas.calcular(id_periodo)                 # autorizado: ya no se recalcula
+
+
+def test_rechazo_de_direccion_regresa_a_nominas(periodo_temporal):
+    id_periodo = periodo_temporal("02", 52, date(2026, 12, 21), date(2026, 12, 27), date(2026, 12, 26), 7)
+    nominas = Nomina(_sesion("nominas@teocintle.example", "Nominas2026raya"))
+    direccion = Nomina(_sesion("direccion@teocintle.example", "Direccion2026"))
+    nominas.calcular(id_periodo)
+    nominas.enviar_a_autorizacion(id_periodo)
+    with pytest.raises(ErrorDeNomina):
+        direccion.rechazar(id_periodo, "")                # rechazar exige motivo
+    direccion.rechazar(id_periodo, "Revisar las horas extra de reparto")
+    estado = {p[0]: p[7] for p in nominas.periodos()}[id_periodo]
+    assert estado == "RECHAZADO"
+    nominas.calcular(id_periodo)                          # se corrige y se recalcula
+    assert {p[0]: p[7] for p in nominas.periodos()}[id_periodo] == "CALCULADO"
+
+
+def test_abrir_la_siguiente_semana(periodo_temporal):
+    nominas = Nomina(_sesion("nominas@teocintle.example", "Nominas2026raya"))
+    id_periodo = nominas.abrir_periodo("02")
+    periodo_temporal.registrar(id_periodo)
+    nuevo = {p[0]: p for p in nominas.periodos()}[id_periodo]
+    # Semana de lunes a domingo, pagada el sábado, que sigue a la última que había
+    assert (nuevo[5] - nuevo[4]).days == 6 and (nuevo[5] - nuevo[6]).days == 1 and nuevo[7] == "ABIERTO"
+
+
+def test_aguinaldo_de_punta_a_punta(periodo_temporal):
+    """Nómina extraordinaria: 40 recibos de aguinaldo, timbrados como TipoNomina E y periodicidad 99."""
+    from lxml import etree
+
+    from raya import ajustes, cfdi
+    from raya.entrega import Entrega
+    nominas_sesion = _sesion("nominas@teocintle.example", "Nominas2026raya")
+    nominas = Nomina(nominas_sesion)
+    id_periodo = nominas.abrir_extraordinaria("AGUINALDO", date(2026, 12, 18))
+    periodo_temporal.registrar(id_periodo)
+    nominas.calcular(id_periodo)
+    recibos = nominas.recibos(id_periodo)
+    assert len(recibos) == 40                                   # semanales y quincenales juntos
+    nominas.enviar_a_autorizacion(id_periodo)
+    Nomina(_sesion("direccion@teocintle.example", "Direccion2026")).autorizar(id_periodo)
+    entrega = Entrega(nominas_sesion)
+    entrega.dispersar(id_periodo)
+    if not (ajustes.ALMACEN / "MHT150312QK8" / "csd" / "00001000000700000001.key").exists():
+        pytest.skip("Faltan los CSD de prueba")
+    resultado = entrega.timbrar(id_periodo, "12345678a")
+    assert resultado["timbrados"] == 40 and not resultado["rechazados"]
+    with _como_superusuario() as conexion:
+        (ruta,) = conexion.execute(
+            "SELECT a.ruta_relativa FROM cfdi c JOIN archivo a ON a.id_archivo = c.id_archivo_xml "
+            "JOIN recibo r ON r.id_recibo = c.id_recibo WHERE r.id_periodo = %s LIMIT 1", (id_periodo,)).fetchone()
+    arbol = etree.parse(str(ajustes.ALMACEN / ruta))
+    nomina = arbol.find(f".//{{{cfdi.NS_NOMINA}}}Nomina")
+    assert nomina.get("TipoNomina") == "E"
+    assert arbol.find(f".//{{{cfdi.NS_NOMINA}}}Receptor").get("PeriodicidadPago") == "99"
+    assert arbol.find(f".//{{{cfdi.NS_NOMINA}}}Percepcion").get("TipoPercepcion") == "002"
+    assert cfdi.validar_esquema(arbol) == []
+
+
+def test_ptu_excluye_a_la_direccion_y_reparte_el_monto(periodo_temporal):
+    nominas = Nomina(_sesion("nominas@teocintle.example", "Nominas2026raya"))
+    id_periodo = nominas.abrir_extraordinaria("PTU", date(2026, 5, 29), "250000")
+    periodo_temporal.registrar(id_periodo)
+    avisos = nominas.calcular(id_periodo)
+    assert any("127-I" in aviso for aviso in avisos)                 # director y gerentes no participan
+    recibos = nominas.recibos(id_periodo)
+    numeros = {r[1] for r in recibos}
+    assert "T0001" not in numeros                                     # el director general
+    with _como_superusuario() as conexion:
+        (repartido,) = conexion.execute(
+            "SELECT sum(importe_gravado + importe_exento) FROM recibo_concepto rc JOIN recibo r USING (id_recibo) "
+            "WHERE r.id_periodo = %s AND rc.clave_concepto = 'PTU'", (id_periodo,)).fetchone()
+    # Nadie llega al tope de 3 meses con este monto: se reparte todo (salvo centavos de redondeo)
+    assert abs(repartido - Decimal("250000")) < Decimal("1.00")
 
 
 def test_quincena_administracion(periodo_temporal):

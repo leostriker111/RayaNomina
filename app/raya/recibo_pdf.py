@@ -23,7 +23,7 @@ MILPA = colors.HexColor("#3F6B3A")
 CREMA = colors.HexColor("#FFF6E5")
 TINTA = colors.HexColor("#1F2937")
 GRIS = colors.HexColor("#6B7280")
-LOGO = ajustes.RAIZ / "profesional" / "marca" / "logo_teocintle.png"
+LOGO = ajustes.LOGO_EMPRESA
 
 UNIDADES = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce",
             "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte",

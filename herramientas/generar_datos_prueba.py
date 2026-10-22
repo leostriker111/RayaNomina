@@ -186,6 +186,8 @@ def main():
         (6, "PREMIO_PUNTUALIDAD", "Premio de puntualidad", "PORCENTAJE", 10, None, "PREMIO_PUNTUALIDAD"),
         (7, "PREMIO_ASISTENCIA", "Premio de asistencia", "PORCENTAJE", 10, None, "PREMIO_ASISTENCIA"),
         (8, "COMISION", "Comisión sobre ventas", "PORCENTAJE", 0, None, "COMISIONES"),
+        # Contrato colectivo con el sindicato de la planta: 1 % del sueldo, solo a sindicalizados
+        (9, "CUOTA_SINDICAL", "Cuota sindical ordinaria", "PORCENTAJE", 1, None, "CUOTA_SINDICAL"),
     ]
     sql.append(insert("prestacion", ["id_prestacion", "id_empresa", "clave", "nombre", "unidad", "valor_empresa",
                                      "minimo_de_ley", "clave_concepto"],
@@ -229,8 +231,10 @@ def main():
         if modalidad == "CAPACITACION_INICIAL":
             fin_modalidad = ingreso + timedelta(days=90)
         periodicidad = "04" if area == "ADM" else "02"
+        # Sindicalizados: el personal operativo de planta y los choferes (puestos 8, 9, 10 y 12)
+        sindicalizado = puesto in (8, 9, 10, 12)
         contratos.append((n, n, tipo_contrato, modalidad or "NINGUNA", ingreso, fecha_fin, fin_modalidad,
-                          salario, periodicidad))
+                          salario, periodicidad, sindicalizado))
         anios = max((HOY - ingreso).days // 365, 0)
         politica = Politica(dias_aguinaldo=D(20), prima_vacacional=D(30))
         sdi = redondear(salario * factor_de_integracion(politica, anios))
@@ -245,11 +249,11 @@ def main():
         consentimiento = datetime.combine(ingreso, datetime.min.time()) + timedelta(days=1, hours=10)
         if n % 9 == 0:
             cuentas.append((n, "EFECTIVO", None, None, titular, consentimiento,
-                            "El trabajador pidió pago en efectivo por escrito (formato FP-01 firmado)"))
+                            "Formato FP-01 firmado en la contratación: el trabajador eligió efectivo"))
         else:
             clabe = armar_clabe(n)
             cuentas.append((n, "TRANSFERENCIA", clabe[:3], clabe, titular, consentimiento,
-                            "Formulario de forma de pago aceptado por correo; IP 10.0.0.%d" % n))
+                            "Formato FP-01 de forma de pago firmado en la contratación (folio FP-%04d)" % n))
 
     sql.append(insert("empleado", ["id_empleado", "id_empresa", "numero_empleado", "nombre", "primer_apellido",
                                    "segundo_apellido", "rfc", "curp", "nss", "fecha_nacimiento", "sexo", "correo",
@@ -263,7 +267,8 @@ def main():
             sql.append(f"UPDATE empleado SET id_jefe = {jefe} WHERE id_empleado = {n};")
     sql.append("")
     sql.append(insert("contrato", ["id_contrato", "id_empleado", "tipo_contrato", "modalidad", "fecha_inicio",
-                                   "fecha_fin", "fin_modalidad", "salario_diario", "periodicidad_pago"], contratos))
+                                   "fecha_fin", "fin_modalidad", "salario_diario", "periodicidad_pago", "sindicalizado"],
+                      contratos))
     sql.append(insert("historial_salario", ["id_empleado", "vigente_desde", "salario_diario", "sdi", "motivo"], historial))
     sql.append(insert("cuenta_pago", ["id_empleado", "metodo", "clave_banco", "clabe", "titular",
                                       "fecha_consentimiento", "evidencia_consentimiento"], cuentas))

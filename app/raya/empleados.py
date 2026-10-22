@@ -4,7 +4,7 @@ El CRUD de empleados (RF-EMPL-01..05): Alta, Consulta, Cambio y Baja.
     empleados = Empleados(sesion)
     empleados.listar("garcía")                    -> renglones para la tabla
     empleados.obtener(12)                         -> diccionario con todo el expediente
-    empleados.alta({...})                         -> id nuevo (y correo de forma de pago)
+    empleados.alta({...})                         -> id nuevo, con contrato, salario y forma de pago
     empleados.cambiar(12, {...})                  -> actualiza; si cambió el salario, deja historial
     empleados.dar_de_baja(12, fecha, "RENUNCIA")  -> baja lógica: el empleado nunca se borra
 
@@ -16,14 +16,14 @@ from decimal import Decimal, InvalidOperation
 
 import psycopg
 
-from raya import ajustes, almacen, correo
+from raya import ajustes
 from raya.calculo import Politica, factor_de_integracion, redondear
 from raya.nomina import ErrorDeNomina
 from raya.validaciones import clabe_valida, curp_valida, nss_valido, rfc_valido
 
 OBLIGATORIOS = ["numero_empleado", "nombre", "primer_apellido", "rfc", "curp", "nss", "fecha_nacimiento", "sexo",
                 "correo", "codigo_postal", "fecha_ingreso", "id_area", "id_puesto", "id_turno",
-                "tipo_contrato", "salario_diario", "periodicidad_pago"]
+                "tipo_contrato", "salario_diario", "periodicidad_pago", "metodo", "evidencia_pago"]
 
 
 class Empleados:
@@ -134,30 +134,39 @@ class Empleados:
     # ------------------------------------------------------------------ Forma de pago
     def registrar_forma_de_pago(self, id_empleado, metodo, clave_banco, clabe, titular, evidencia):
         """
-        RF-PAG-02/03. RH captura lo que el TRABAJADOR contestó al correo; la evidencia
-        (fecha y texto de su respuesta) se guarda porque, si hay un pleito, la empresa
+        RF-PAG-02/03. CAMBIO de forma de pago: el trabajador lo pide con el formato de
+        forma de pago firmado (o hablando con Nóminas) y RH lo captura. La evidencia
+        (qué documento firmó y cuándo) se guarda porque, si hay un pleito, la empresa
         tiene que probar que fue él quien eligió el banco (art. 101 LFT).
         """
         self._exigir("EMPLEADOS_EDITAR")
+        with self._conectar() as conexion:
+            self._guardar_cuenta(conexion, id_empleado, metodo, clave_banco, clabe, titular, evidencia)
+
+    def _guardar_cuenta(self, conexion, id_empleado, metodo, clave_banco, clabe, titular, evidencia):
+        """Desactiva la cuenta anterior y deja la nueva; la base solo permite una activa por empleado."""
+        if metodo not in ("TRANSFERENCIA", "EFECTIVO", "CHEQUE"):
+            raise ErrorDeNomina("Forma de pago: transferencia, efectivo o cheque.")
         if metodo == "TRANSFERENCIA" and not clabe_valida(clabe or "", clave_banco):
             raise ErrorDeNomina("La CLABE no es válida o no corresponde al banco elegido.")
-        if not evidencia.strip():
-            raise ErrorDeNomina("Hay que anotar la evidencia del consentimiento del trabajador.")
-        with self._conectar() as conexion:
-            conexion.execute("UPDATE cuenta_pago SET activa = FALSE WHERE id_empleado = %s AND activa", (id_empleado,))
-            conexion.execute(
-                "INSERT INTO cuenta_pago (id_empleado, metodo, clave_banco, clabe, titular, fecha_consentimiento, "
-                "    evidencia_consentimiento) VALUES (%s, %s, %s, %s, %s, now(), %s)",
-                (id_empleado, metodo, clave_banco if metodo == "TRANSFERENCIA" else None,
-                 clabe if metodo == "TRANSFERENCIA" else None, titular.strip().upper(), evidencia.strip()))
+        if not (evidencia or "").strip():
+            raise ErrorDeNomina("Hay que anotar la evidencia del consentimiento del trabajador "
+                                "(por ejemplo: «Formato FP-01 firmado el 21/10/2026»).")
+        conexion.execute("UPDATE cuenta_pago SET activa = FALSE WHERE id_empleado = %s AND activa", (id_empleado,))
+        conexion.execute(
+            "INSERT INTO cuenta_pago (id_empleado, metodo, clave_banco, clabe, titular, fecha_consentimiento, "
+            "    evidencia_consentimiento) VALUES (%s, %s, %s, %s, %s, now(), %s)",
+            (id_empleado, metodo, clave_banco if metodo == "TRANSFERENCIA" else None,
+             clabe if metodo == "TRANSFERENCIA" else None, titular.strip().upper(), evidencia.strip()))
 
     # ------------------------------------------------------------------ Alta
     def alta(self, datos):
         """
         Crea, en UNA transacción: empleado + contrato + primer renglón del historial
-        salarial. Si cualquiera falla, no queda un empleado sin contrato (que la
-        nómina no sabría cómo pagar). Al final se le manda el correo para que ÉL
-        elija su forma de pago (art. 101 LFT): RH no la captura.
+        salarial + forma de pago. Si cualquiera falla, no queda un empleado sin contrato
+        (que la nómina no sabría cómo pagar) ni sin cuenta (que no se le podría depositar).
+        La forma de pago la elige el trabajador al firmar su contratación (art. 101 LFT);
+        RH la captura tal como viene en el formato firmado, que es la evidencia.
         """
         self._exigir("EMPLEADOS_EDITAR")
         errores = self.validar(datos)
@@ -190,7 +199,10 @@ class Empleados:
                     "    registrado_por) VALUES (%s, %s, %s, %s, 'Alta', %s)",
                     (id_empleado, datos["fecha_ingreso"], salario, self._sdi(conexion, salario, 0),
                      self.sesion.id_usuario))
-                self._correo_forma_de_pago(conexion, id_empleado, datos)
+                titular = (f"{datos['nombre']} {datos['primer_apellido']} "
+                           f"{datos.get('segundo_apellido') or ''}").strip()
+                self._guardar_cuenta(conexion, id_empleado, datos["metodo"], datos.get("clave_banco"),
+                                     datos.get("clabe"), datos.get("titular") or titular, datos["evidencia_pago"])
         except psycopg.errors.UniqueViolation as error:
             raise ErrorDeNomina(f"Ya existe un empleado con ese dato único ({error.diag.constraint_name}).")
         except psycopg.errors.CheckViolation as error:
@@ -204,19 +216,6 @@ class Empleados:
         politica = Politica(dias_aguinaldo=valores.get("AGUINALDO", Decimal(15)),
                             prima_vacacional=valores.get("PRIMA_VACACIONAL", Decimal(25)))
         return redondear(salario * factor_de_integracion(politica, anios))
-
-    def _correo_forma_de_pago(self, conexion, id_empleado, datos):
-        (empresa_nombre, rfc) = conexion.execute("SELECT coalesce(nombre_comercial, razon_social), rfc FROM empresa "
-                                                 "WHERE id_empresa = %s", (self.sesion.id_empresa,)).fetchone()
-        destinatario = datos["correo"].strip().lower()
-        mensaje = correo.correo_forma_de_pago({"nombre": datos["nombre"], "correo": destinatario}, empresa_nombre)
-        _, contenido = correo.entregar(mensaje, destinatario)
-        id_eml = almacen.guardar(conexion, self.sesion.id_empresa, rfc, date.today().year, "CORREO",
-                                 f"forma_pago_{datos['numero_empleado'].strip().upper()}.eml", contenido,
-                                 "message/rfc822", self.sesion.id_usuario)
-        conexion.execute("INSERT INTO correo (id_empleado, proposito, destinatario, asunto, estado, id_archivo_eml) "
-                         "VALUES (%s, 'FORMA_PAGO', %s, %s, 'ENVIADO', %s)",
-                         (id_empleado, destinatario, mensaje["Subject"], id_eml))
 
     # ------------------------------------------------------------------ Cambio
     def cambiar(self, id_empleado, datos):

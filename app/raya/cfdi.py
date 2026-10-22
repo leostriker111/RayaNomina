@@ -246,6 +246,7 @@ class DatosCfdi:
     percepciones: list = field(default_factory=list)    # (tipo_sat, clave, concepto, gravado, exento, horas)
     deducciones: list = field(default_factory=list)     # (tipo_sat, clave, concepto, importe)
     subsidio_causado: Decimal = Decimal(0)
+    tipo_nomina: str = "O"           # O ordinaria, E extraordinaria (aguinaldo, PTU)
 
 
 def _dinero(cantidad):
@@ -308,7 +309,7 @@ def armar_comprobante(d):
     concepto.set("ObjetoImp", "01")
 
     complemento = etree.SubElement(raiz, f"{{{NS_CFDI}}}Complemento")
-    nomina = etree.SubElement(complemento, f"{{{NS_NOMINA}}}Nomina", Version="1.2", TipoNomina="O",
+    nomina = etree.SubElement(complemento, f"{{{NS_NOMINA}}}Nomina", Version="1.2", TipoNomina=d.tipo_nomina,
                               FechaPago=d.fecha_pago, FechaInicialPago=d.fecha_inicial,
                               FechaFinalPago=d.fecha_final, NumDiasPagados=f"{Decimal(d.dias_pagados):.3f}",
                               TotalPercepciones=_dinero(total_percepciones))

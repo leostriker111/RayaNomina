@@ -1,0 +1,52 @@
+@startuml U11a_secuencia_iniciar_sesion
+!include ../estilo.iuml
+title U11a · Secuencia S1: iniciar sesión (CU-02)
+skinparam sequenceMessageAlign left
+autonumber
+
+actor "Usuario" as U
+participant "Ventana de\nacceso" as V
+participant "Acceso\n(raya.acceso)" as A
+participant "Argon2id\n(PasswordHasher)" as H
+database "nomina_acceso" as BD
+
+U -> V : escribe correo y contraseña
+V -> A : entrar(correo, contraseña)
+A -> BD : SELECT usuario JOIN rol\nWHERE correo = ?
+BD --> A : fila o nada
+
+alt el correo no existe
+  A -> BD : INSERT intento_acceso (exito = false)
+  A --> V : ErrorDeAcceso("Correo o contraseña incorrectos.")
+else usuario desactivado o bloqueado (5 fallos = 15 min)
+  A -> BD : INSERT intento_acceso (exito = false)
+  A --> V : ErrorDeAcceso("Espera N minuto(s).")
+else la contraseña no coincide
+  A -> H : verify(hash_guardado, contraseña)
+  H --> A : VerifyMismatchError
+  A -> BD : UPDATE intentos_fallidos + 1\n(al 5.º: bloqueado_hasta = ahora + 15 min)
+  A -> BD : INSERT intento_acceso (exito = false)
+  A --> V : ErrorDeAcceso("Correo o contraseña incorrectos.")
+else contraseña correcta
+  A -> H : verify(hash_guardado, contraseña)
+  H --> A : ok
+  opt los parámetros de Argon2 cambiaron
+    A -> H : hash(contraseña)
+    A -> BD : UPDATE hash_contrasena
+  end
+  A -> BD : UPDATE intentos_fallidos = 0, ultimo_acceso = now()
+  A -> BD : INSERT intento_acceso (exito = true)
+  A -> BD : SELECT clave_permiso FROM rol_permiso
+  A --> V : Sesion(rol, empresa, permisos)
+  opt debe_cambiar_contrasena
+    V -> U : pide contraseña nueva (CU-02b)
+  end
+  V -> U : muestra el menú que su rol permite
+end
+
+note over A, BD
+  El mismo mensaje para "no existe" y "contraseña mala":
+  así nadie puede averiguar qué correos están registrados.
+  La base solo guarda el hash: ni el administrador ve contraseñas.
+end note
+@enduml

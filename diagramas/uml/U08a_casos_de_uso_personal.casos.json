@@ -1,0 +1,46 @@
+{
+  "titulo": "U08a · Casos de uso: configuración, acceso, personal e incidencias",
+  "sistema": "Raya",
+  "actores_izquierda": [
+    {"id": "USR", "nombre": "Usuario\n(cualquier rol)"},
+    {"id": "PROV", "nombre": "Proveedor\n(soporte Raya)"},
+    {"id": "DIR", "nombre": "Director(a)"},
+    {"id": "RH", "nombre": "Recursos\nHumanos"},
+    {"id": "SUP", "nombre": "Supervisor(a)"}
+  ],
+  "actores_derecha": [
+    {"id": "EMP", "nombre": "Empleado"}
+  ],
+  "casos": [
+    {"id": "CU02", "nombre": "CU-02 Iniciar sesión", "columna": 1, "fila": 0, "actores": ["USR"]},
+    {"id": "CU01", "nombre": "CU-01 Registrar empresa\ny su CSD", "columna": 1, "fila": 1.6, "actores": ["PROV"]},
+    {"id": "CU17", "nombre": "CU-17 Administrar\nusuarios y roles", "columna": 1, "fila": 2.6, "actores": ["PROV", "DIR"]},
+    {"id": "CU22", "nombre": "CU-22 Áreas, puestos\ny turnos", "columna": 1, "fila": 4.2, "actores": ["RH"]},
+    {"id": "CU04", "nombre": "CU-04 Consultar\nempleados", "columna": 1, "fila": 5.2, "actores": ["RH"]},
+    {"id": "CU03", "nombre": "CU-03 Dar de alta\nempleado", "columna": 1, "fila": 6.2, "actores": ["RH"]},
+    {"id": "CU05", "nombre": "CU-05 Cambiar datos\no salario", "columna": 1, "fila": 7.2, "actores": ["RH"]},
+    {"id": "CU06", "nombre": "CU-06 Dar de baja\nempleado", "columna": 1, "fila": 8.2, "actores": ["RH"]},
+    {"id": "CU10", "nombre": "CU-10 Aprobar o\nrechazar incidencia", "columna": 1, "fila": 9.2, "actores": ["RH"]},
+    {"id": "CU09", "nombre": "CU-09 Capturar\nincidencia", "columna": 1, "fila": 10.8, "actores": ["SUP"]},
+    {"id": "CU21", "nombre": "CU-21 Importar checador\n(escáner QR + Excel)", "columna": 1, "fila": 11.8, "actores": ["SUP"]},
+    {"id": "CU02b", "nombre": "CU-02b Cambiar\ncontraseña", "columna": 2, "fila": 0},
+    {"id": "CU20", "nombre": "CU-20 Recuperar contraseña\ncon código", "columna": 2, "fila": 1},
+    {"id": "CU07", "nombre": "CU-07 Registrar\ncontrato", "columna": 2, "fila": 5.2},
+    {"id": "CU08", "nombre": "CU-08 Registrar\nforma de pago", "columna": 2, "fila": 6.2, "actores": ["EMP"]},
+    {"id": "VAL", "nombre": "Validar RFC, CURP,\nNSS y CLABE", "columna": 2, "fila": 7.2},
+    {"id": "PROP", "nombre": "Proponer faltas, retardos\ny horas extra", "columna": 2, "fila": 11.8}
+  ],
+  "relaciones": [
+    {"base": "CU02", "otro": "CU02b", "tipo": "extend"},
+    {"base": "CU02", "otro": "CU20", "tipo": "extend"},
+    {"base": "CU03", "otro": "CU07", "tipo": "include"},
+    {"base": "CU03", "otro": "CU08", "tipo": "include"},
+    {"base": "CU03", "otro": "VAL", "tipo": "include"},
+    {"base": "CU05", "otro": "VAL", "tipo": "include"},
+    {"base": "CU21", "otro": "PROP", "tipo": "include"}
+  ],
+  "notas": [
+    {"texto": "CU-08 · Art. 101 LFT: el trabajador ELIGE\nbanco o efectivo en el formato FP-01 que\nfirma al contratarse; RH solo lo registra.", "columna": 2, "fila": 9.0}
+  ],
+  "pie": "Todos los roles heredan de «Usuario»: cada uno ve solo las opciones que su rol permite (tabla rol_permiso)."
+}

@@ -74,6 +74,8 @@ GRANT INSERT, UPDATE ON empresa, area, area_supervisor, puesto, turno, archivo, 
       TO raya_app;
 -- Recibos de un periodo que se recalcula sí se pueden borrar (el trigger lo impide si ya se autorizó)
 GRANT DELETE ON recibo, recibo_concepto TO raya_app;
+-- Reasignar las áreas de un supervisor es borrar sus renglones y volver a ponerlos
+GRANT DELETE ON area_supervisor TO raya_app;
 -- La bitácora solo la escribe el trigger: la app puede leerla, nunca modificarla
 REVOKE INSERT, UPDATE, DELETE ON bitacora_auditoria FROM raya_app;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO raya_app;

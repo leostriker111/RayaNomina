@@ -31,7 +31,13 @@ class Reportes:
                 "FROM v_costo_periodo WHERE id_periodo = %s ORDER BY costo_total DESC", (id_periodo,)).fetchall()
 
     def indicadores(self):
-        """Los números de las tarjetas de la pantalla de inicio."""
+        """
+        Los números de las tarjetas de la pantalla de inicio. El costo de la nómina solo
+        sale para quien puede ver reportes: la pantalla lo esconde, pero aquí también se
+        filtra, por si una pantalla futura olvida esconderlo.
+        """
+        if self.sesion.puede("RECIBOS_PROPIOS") and not self.sesion.puede("REPORTES_VER"):
+            raise ErrorDeNomina("El empleado no ve indicadores de la empresa.")
         with self._conectar() as conexion:
             activos = conexion.execute("SELECT count(*) FROM empleado WHERE id_empresa = %s AND estatus = 'ACTIVO'",
                                        (self.sesion.id_empresa,)).fetchone()[0]
@@ -46,6 +52,8 @@ class Reportes:
             abiertos = conexion.execute(
                 "SELECT count(*) FROM periodo WHERE id_empresa = %s AND estado NOT IN ('CERRADO')",
                 (self.sesion.id_empresa,)).fetchone()[0]
+        if not (self.sesion.puede("REPORTES_VER") or self.sesion.puede("NOMINA_AUTORIZAR")):
+            ultimo = None
         return {"activos": activos, "ultimo": ultimo, "pendientes": pendientes, "por_vencer": por_vencer,
                 "abiertos": abiertos}
 

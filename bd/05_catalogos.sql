@@ -22,15 +22,19 @@ INSERT INTO concepto VALUES
     ('VALES_DESPENSA',      'Vales de despensa',                     'PERCEPCION', '029', NULL),
     ('FONDO_AHORRO_EMPRESA','Fondo de ahorro (aportación patronal)', 'PERCEPCION', '005', NULL),
     ('COMISIONES',          'Comisiones por venta',                  'PERCEPCION', '028', NULL),
+    -- Al terminar la relación de trabajo (finiquito y liquidación)
+    ('PRIMA_ANTIGUEDAD',    'Prima de antigüedad (art. 162 LFT)',    'PERCEPCION', '022', NULL),
+    ('INDEMNIZACION',       'Indemnización (art. 50 LFT)',           'PERCEPCION', '025', NULL),
     -- Deducciones (c_TipoDeduccion), en orden de prelación
     ('ISR',                 'ISR retenido',                          'DEDUCCION',  '002', 1),
     ('IMSS',                'Cuotas IMSS del trabajador',            'DEDUCCION',  '001', 2),
     ('PENSION_ALIMENTICIA', 'Pensión alimenticia',                   'DEDUCCION',  '007', 3),
     ('INFONAVIT',           'Crédito INFONAVIT',                     'DEDUCCION',  '010', 4),
     ('FONACOT',             'Crédito FONACOT',                       'DEDUCCION',  '011', 5),
-    ('PRESTAMO_EMPRESA',    'Préstamo de la empresa',                'DEDUCCION',  '012', 6),
-    ('DANO',                'Cobro por daño o avería',               'DEDUCCION',  '016', 7),
-    ('FONDO_AHORRO',        'Fondo de ahorro (trabajador + empresa)','DEDUCCION',  '004', 8),
+    ('CUOTA_SINDICAL',      'Cuota sindical ordinaria',              'DEDUCCION',  '019', 6),
+    ('PRESTAMO_EMPRESA',    'Préstamo de la empresa',                'DEDUCCION',  '012', 7),
+    ('DANO',                'Cobro por daño o avería',               'DEDUCCION',  '016', 8),
+    ('FONDO_AHORRO',        'Fondo de ahorro (trabajador + empresa)','DEDUCCION',  '004', 9),
     -- Otros pagos (c_TipoOtroPago)
     ('SUBSIDIO_EMPLEO',     'Subsidio para el empleo',               'OTRO_PAGO',  '002', NULL),
     -- Costos del patrón: no salen en el recibo del trabajador

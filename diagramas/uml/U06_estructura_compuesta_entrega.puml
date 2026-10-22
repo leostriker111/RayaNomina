@@ -1,0 +1,39 @@
+@startuml U06_estructura_compuesta_entrega
+!include ../estilo.iuml
+title U06 · Estructura compuesta: las partes internas de «Entrega» al timbrar
+skinparam linetype ortho
+skinparam nodesep 50
+skinparam ranksep 60
+
+' UML 2.5 cap. 11: una clase vista "por dentro" con sus partes y conectores.
+' PlantUML lo dibuja con componentes anidados y puertos.
+
+component "Entrega" as E {
+  portin "timbrar()" as entrada
+  portout "BD" as salida_bd
+  portout "SMTP" as salida_correo
+
+  component "sesion : Sesion" as S
+  component "pac : PacSimulado" as P
+  component "certificado + llave\n(solo en memoria)" as K
+  component "armado : cfdi" as C
+  component "almacen" as A
+  component "correo" as M
+
+  entrada -down-> S
+  S -down-> C
+  K -right-> C : firma
+  C -down-> P : XML sellado
+  P -down-> A : XML timbrado
+  A -down-> M : PDF + XML
+  A -right-> salida_bd
+  M -right-> salida_correo
+}
+
+note as N1
+  La contraseña del CSD la escribe Nóminas
+  cada vez: el certificado y la llave viven solo en memoria,
+  nunca se guardan descifrados en disco ni en la base.
+  Antes de todo, la sesion exige el permiso NOMINA_TIMBRAR.
+end note
+@enduml

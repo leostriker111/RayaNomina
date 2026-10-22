@@ -1,0 +1,28 @@
+graph G {
+  graph [rankdir=TB, splines=polyline, nodesep=0.4, ranksep=0.6, fontname="Segoe UI", fontsize=18, labelloc=t, label=<<b>Modelo entidad-relación (Chen) · Asistencia</b><br/><font point-size="11" color="#6B7280">(mín, máx) junto a cada entidad: cuántas veces participa en la relación</font>>, pad=0.3];
+  node [fontname="Segoe UI", fontsize=12, fontcolor="#1F2937", color="#1F2937", penwidth=1.2];
+  edge [color="#1F2937", fontname="Segoe UI", fontsize=10, penwidth=1.1, labeldistance=2.4];
+  "periodo" [shape=box, label="periodo", color="#6B7280", fontcolor="#6B7280", margin="0.2,0.1"];
+  "tipo_incidencia_pk0" [shape=ellipse, label=<<u>clave</u>>, fontsize=10, margin="0.04,0.02"];
+  "rel_0" [shape=diamond, label="presenta", style=filled, fillcolor="#F9FAFB", margin="0.02,0.02", fontsize=11];
+  "registro_jornada" [shape=box, label="registro_jornada", style=filled, fillcolor="#E5E7EB", margin="0.2,0.1", fontsize=13];
+  "incidencia" [shape=box, label="incidencia", style=filled, fillcolor="#E5E7EB", margin="0.2,0.1", fontsize=13];
+  "incidencia_pk0" [shape=ellipse, label=<<u>id_incidencia</u>>, fontsize=10, margin="0.04,0.02"];
+  "rel_3" [shape=diamond, label="checa", style=filled, fillcolor="#F9FAFB", margin="0.02,0.02", fontsize=11];
+  "tipo_incidencia" [shape=box, label="tipo_incidencia", style=filled, fillcolor="#E5E7EB", margin="0.2,0.1", fontsize=13];
+  "empleado" [shape=box, label="empleado", color="#6B7280", fontcolor="#6B7280", margin="0.2,0.1"];
+  "rel_1" [shape=diamond, label="se aplica en", style=filled, fillcolor="#F9FAFB", margin="0.02,0.02", fontsize=11];
+  "registro_jornada_pk0" [shape=ellipse, label=<<u>id_registro</u>>, fontsize=10, margin="0.04,0.02"];
+  "rel_2" [shape=diamond, label="clasifica", style=filled, fillcolor="#F9FAFB", margin="0.02,0.02", fontsize=11];
+  "rel_0" -- "incidencia" [headlabel="(1,1)"];
+  "rel_2" -- "incidencia" [headlabel="(1,1)"];
+  "tipo_incidencia" -- "tipo_incidencia_pk0";
+  "periodo" -- "rel_1" [taillabel="(0,N)"];
+  "rel_1" -- "incidencia" [headlabel="(0,1)"];
+  "registro_jornada" -- "registro_jornada_pk0";
+  "tipo_incidencia" -- "rel_2" [taillabel="(0,N)"];
+  "incidencia" -- "incidencia_pk0";
+  "empleado" -- "rel_3" [taillabel="(0,N)"];
+  "empleado" -- "rel_0" [taillabel="(0,N)"];
+  "rel_3" -- "registro_jornada" [headlabel="(1,1)"];
+}

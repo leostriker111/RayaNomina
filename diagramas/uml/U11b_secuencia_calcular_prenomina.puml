@@ -1,0 +1,45 @@
+@startuml U11b_secuencia_calcular_prenomina
+!include ../estilo.iuml
+title U11b · Secuencia S2: calcular la prenómina (CU-11)
+skinparam sequenceMessageAlign left
+autonumber
+
+actor "Nóminas" as N
+participant "Pantalla\nNómina" as P
+participant "Nomina\n(raya.nomina)" as NOM
+participant "Motor de cálculo\n(raya.calculo)" as M
+database "nomina" as BD
+
+N -> P : elige el periodo y pulsa «Calcular»
+P -> NOM : calcular(id_periodo)
+NOM -> NOM : _exigir("NOMINA_CALCULAR")
+NOM -> BD : set_config('raya.id_usuario')\n(para la bitácora)
+NOM -> BD : SELECT periodo
+alt estado no es ABIERTO, CALCULADO ni RECHAZADO
+  NOM --> P : ErrorDeNomina("ya no se puede recalcular")
+else se puede calcular
+  NOM -> BD : SELECT parametro_anual, valor_uma,\ntarifa_isr, cuota_imss, cuota_cesantia
+  NOM -> BD : DELETE recibos anteriores del periodo
+  NOM -> BD : SELECT incidencias APROBADAS del periodo
+  NOM -> BD : SELECT trabajadores activos de esa periodicidad
+  loop por cada trabajador
+    NOM -> BD : SELECT contrato, prestaciones\n(empresa < puesto < empleado), créditos
+    NOM -> M : calcular_recibo(trabajador, días,\nincidencias, parámetros)
+    M -> M : percepciones, horas extra,\nprevisión social, ISR y subsidio
+    M -> M : deducciones por prelación\n(art. 110 LFT) y costo patronal
+    M --> NOM : Recibo(conceptos, neto, avisos)
+    NOM -> BD : INSERT recibo y recibo_concepto
+  end
+  NOM -> BD : UPDATE incidencia SET id_periodo
+  NOM -> BD : UPDATE periodo SET estado = 'CALCULADO'
+  NOM -> BD : COMMIT (todo o nada)
+  NOM --> P : avisos (horas de más, descuentos diferidos)
+  P -> N : tabla de recibos + avisos
+end
+
+note right of M
+  El motor es "puro": no lee la base ni la pantalla.
+  Recibe números y devuelve números, por eso se
+  prueba solo con casos hechos a mano (pytest).
+end note
+@enduml

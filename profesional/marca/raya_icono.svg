@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 160 160">
+  <!-- Ícono de la aplicación: el símbolo del logotipo de Raya, solo y a sangre.
+       Tres renglones de la "lista de raya" y la palomita verde del pago hecho.
+       Trazos un poco más gruesos que en el logotipo para que se lean a 16 × 16 px. -->
+  <rect x="0" y="0" width="160" height="160" fill="#1E3A5F"/>
+  <rect x="24" y="36" width="96" height="16" fill="#FFFFFF"/>
+  <rect x="24" y="72" width="72" height="16" fill="#FFFFFF"/>
+  <rect x="24" y="108" width="48" height="16" fill="#FFFFFF"/>
+  <polyline points="86,112 104,130 140,88" fill="none" stroke="#38A169" stroke-width="16" stroke-linecap="square"/>
+</svg>
