@@ -1,0 +1,69 @@
+@startuml U02_objetos_recibo_real
+!include ../estilo.iuml
+title U02 · Diagrama de objetos: un recibo real de la demo (semana 42 de 2026)
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 70
+
+object "teocintle : Empresa" as EMP {
+  rfc = "MHT150312QK8"
+  registro_patronal = "E7012345105"
+  prima_riesgo = 2.59840
+  tasa_isn = 3.00
+}
+object "planta : Area" as AREA {
+  nombre = "Planta de producción"
+}
+object "semana42 : Periodo" as PER {
+  periodicidad = "02" (semanal)
+  fechas = 12 al 18 oct, pago 17 oct
+  estado = CERRADO
+}
+object "T0008 : Empleado" as EMPL {
+  nombre = "REGINA TORRES"
+  puesto = "Maestro panadero"
+}
+object "c1 : Contrato" as CON {
+  tipo_contrato = "01" (indeterminado)
+  salario_diario = 600.00
+  vigente = true
+}
+object "r : Recibo" as REC {
+  dias_pagados = 7
+  sdi = 660.18
+  total_percepciones = 5,526.32
+  total_deducciones = 1,180.11
+  neto = 4,346.21
+}
+object "sueldo : ReciboConcepto" as RC1 {
+  concepto = SUELDO
+  gravado = 4,200.00
+}
+object "isr : ReciboConcepto" as RC2 {
+  concepto = ISR
+  gravado = 641.73
+}
+object "folio3 : Cfdi" as CFDI {
+  serie_folio = "NOM-3"
+  uuid = "7f22392a-...-969ddd10d65d"
+  estado = TIMBRADO
+}
+
+EMP -- AREA : organiza
+EMP -- PER : abre
+AREA -- EMPL : adscribe
+EMPL -- CON : firma
+PER -- REC : incluye
+EMPL -- REC : cobra
+REC -- RC1 : desglosa
+REC -- RC2 : desglosa
+REC -- CFDI : ampara
+
+note bottom of REC
+  Percepciones: sueldo 4,200 + premios 420 + 420 + vales 276.32
+  + fondo de ahorro de la empresa 210 = 5,526.32
+  Deducciones: ISR 641.73 + IMSS 118.38 + fondo de ahorro 420 = 1,180.11
+  Neto: 5,526.32 - 1,180.11 = 4,346.21
+  (la base exige neto = percepciones + otros pagos - deducciones).
+end note
+@enduml

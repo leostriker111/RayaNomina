@@ -1,0 +1,39 @@
+@startuml U14_tiempos_semana_de_nomina
+!include ../estilo.iuml
+title U14 · Diagrama de tiempos: la semana 43 de 2026 (eje: 0 = lunes 19 ... 6 = domingo 25)
+scale 1 as 150 pixels
+
+robust "Periodo" as P
+concise "Incidencias" as I
+concise "Recibos (CFDI)" as R
+
+@0
+P is ABIERTO
+I is "se capturan"
+R is "sin CFDI"
+
+@3
+I is "RH revisa"
+
+@4
+P is CALCULADO
+I is "aplicadas al cálculo"
+
+@4.4
+P is EN_AUTORIZACION
+
+@4.8
+P is AUTORIZADO
+
+@5
+P is PAGADO
+
+@5.5
+P is TIMBRADO
+R is "TIMBRADO y enviado"
+
+@6.5
+P is CERRADO
+
+highlight 5 to 6 : sábado 24, día de pago
+@enduml

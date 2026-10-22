@@ -1,0 +1,113 @@
+@startuml U01a_clases_organizacion_y_personal
+!include ../estilo.iuml
+title U01a · Clases del dominio: organización y personal
+hide methods
+hide circle
+skinparam linetype polyline
+skinparam nodesep 50
+skinparam ranksep 80
+
+' Fila 1: lo general (la empresa). Fila 2: su estructura. Fila 3: la persona.
+' Fila 4: lo que depende de la persona. Así todas las líneas bajan y no se cruzan.
+
+class Empresa {
+  {field} rfc : RFC de persona moral, 12
+  razon_social
+  registro_patronal
+  {field} clase_riesgo : 1 a 5
+  prima_riesgo : %
+  zona_salarial : GENERAL | FRONTERA
+  tasa_isn : %
+}
+
+together {
+  class Prestacion {
+    clave
+    valor_empresa
+    minimo_de_ley
+  }
+  class Puesto {
+    nombre
+    salario_minimo
+    salario_maximo
+    riesgo_puesto
+  }
+  class Area {
+    clave
+    nombre
+    es_centro_costo
+  }
+  class Turno {
+    tipo_jornada : diurna | nocturna | mixta
+    horas_diarias : <= 8
+    dia_descanso
+  }
+}
+
+class Empleado {
+  numero_empleado
+  nombre y apellidos
+  rfc / curp / nss
+  correo
+  fecha_ingreso
+  estatus : ACTIVO | BAJA
+}
+
+together {
+  class Banco {
+    {field} clave : c_Banco del SAT
+    nombre_corto
+  }
+  class CuentaPago {
+    metodo : TRANSFERENCIA | EFECTIVO
+    clabe
+    evidencia_consentimiento
+    activa
+  }
+  class Contrato {
+    tipo_contrato : c_TipoContrato
+    modalidad : NINGUNA | PRUEBA | CAPACITACION
+    fecha_inicio / fecha_fin
+    salario_diario
+    periodicidad : semanal | quincenal
+    vigente
+  }
+  class HistorialSalario {
+    vigente_desde
+    salario_diario
+    sdi
+    motivo
+  }
+  class Credito {
+    tipo : INFONAVIT | FONACOT | ...
+    forma_descuento
+    valor
+    saldo
+  }
+}
+
+Empresa "1" *-- "0..*" Prestacion : otorga >
+Empresa "1" *-- "1..*" Puesto : define >
+Empresa "1" *-- "1..*" Area : organiza >
+Empresa "1" *-- "1..*" Turno : programa >
+Prestacion "0..*" - "0..*" Puesto : se ajusta en >
+Prestacion "0..*" -- "0..*" Empleado : se personaliza en >
+Puesto "1" -- "0..*" Empleado : ocupa <
+Area "1" -- "0..*" Empleado : adscribe >
+Turno "1" -- "0..*" Empleado : cubre <
+Empleado "0..1" -- "0..*" Empleado : es jefe de >
+Empleado "1" *-- "0..*" CuentaPago : elige >
+Empleado "1" *-- "1..*" Contrato : firma >
+Empleado "1" *-- "1..*" HistorialSalario : percibe >
+Empleado "1" *-- "0..*" Credito : adeuda >
+Banco "0..1" - "0..*" CuentaPago : deposita en <
+
+note as N1
+  <b>Empresa emplea a Empleado</b> (1 a 0..*): cada empleado
+  guarda también id_empresa. No se dibuja como línea
+  porque ya llega a la empresa por su área, su puesto y su turno.
+  <b>Contrato</b>: solo uno vigente por empleado (índice único
+  parcial); obra, tiempo determinado y temporada exigen fecha_fin.
+  <b>CuentaPago</b>: la ELIGE el trabajador (art. 101 LFT).
+end note
+@enduml

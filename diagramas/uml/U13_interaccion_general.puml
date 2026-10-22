@@ -1,0 +1,23 @@
+@startuml U13_interaccion_general
+!include ../estilo.iuml
+title U13 · Diagrama de interacción general: un periodo de nómina de principio a fin
+
+' Cada caja "ref" apunta a un diagrama de secuencia; el flujo entre ellas es de actividad.
+start
+:ref S1 · Iniciar sesión (U11a);
+:ref Capturar y aprobar incidencias
+(CU-09, CU-10; máquina E2);
+:ref S2 · Calcular prenómina (U11b);
+repeat
+  :Dirección revisa el resumen;
+  backward:Nóminas corrige y recalcula (S2);
+repeat while (¿autoriza?) is (no) not (sí)
+:Dispersar: layouts bancarios
+y listado de efectivo (CU-13);
+repeat
+  :ref S3 · Timbrar recibos (U11c);
+  backward:Corregir el dato que el PAC rechazó;
+repeat while (¿algún rechazo del PAC?) is (sí) not (no)
+:Cerrar periodo (estado CERRADO);
+stop
+@enduml

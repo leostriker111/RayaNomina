@@ -1,0 +1,39 @@
+@startuml U03_componentes
+!include ../estilo.iuml
+title U03 · Diagrama de componentes
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 65
+
+component "Interfaz\n(ventanas/*.py, CustomTkinter)" as UI
+
+frame "Lógica (paquete raya)" {
+  component "Acceso\n(acceso.py + Argon2id)" as ACC
+  component "Servicios\n(empleados, incidencias,\nnomina, entrega, reportes)" as SRV
+  component "Motor de cálculo\n(calculo.py)" as MOT
+  component "CFDI\n(cfdi.py: XSLT, XSD, sello)" as CFD
+  component "PAC simulado\n(pac_simulado.py)" as PAC
+  component "Salidas\n(recibo_pdf.py, correo.py)" as SAL
+  component "Almacén de archivos\n(almacen.py)" as ALM
+}
+
+frame "Datos" {
+  database "nomina_acceso" as BDA
+  database "nomina" as BDN
+  folder "almacen/<RFC>/<año>/<categoría>" as DISCO
+  folder "Esquemas SAT (XSD + XSLT)" as SAT
+}
+
+UI -down-> ACC : entrar()
+UI -down-> SRV : casos de uso
+ACC -down-> BDA : psycopg
+SRV -down-> MOT : calcular_recibo()
+SRV -down-> CFD : sellar
+SRV -down-> PAC : timbrar()
+SRV -down-> SAL : PDF y correo
+SRV -down-> ALM : guardar()
+SRV -down-> BDN : psycopg (rol raya_app)
+CFD -down-> SAT
+PAC -down-> SAT
+ALM -down-> DISCO : bytes + SHA-256
+@enduml

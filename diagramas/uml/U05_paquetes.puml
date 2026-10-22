@@ -1,0 +1,49 @@
+@startuml U05_paquetes
+!include ../estilo.iuml
+title U05 · Diagrama de paquetes (carpetas del proyecto)
+skinparam linetype ortho
+skinparam nodesep 50
+skinparam ranksep 70
+
+package "app" {
+  package "ventanas" as V {
+  }
+  package "raya" as R {
+    package "servicios" as S {
+    }
+    package "calculo" as C {
+    }
+    package "cfdi + pac_simulado" as F {
+    }
+    package "acceso" as A {
+    }
+    package "almacen + correo + recibo_pdf" as E {
+    }
+    package "ajustes + validaciones" as AJ {
+    }
+  }
+}
+package "bd\n(SQL de las dos bases)" as BD {
+}
+package "pruebas\n(pytest)" as P {
+}
+package "herramientas\n(datos de prueba, CSD, demo)" as H {
+}
+package "diagramas" as D {
+}
+package "profesional\n(requerimientos, manuales)" as PRO {
+}
+package "escolar\n(bitácora, fuentes, guías)" as ESC {
+}
+
+V .down.> S : <<use>>
+V .down.> A : <<use>>
+S .down.> C : <<use>>
+S .down.> F : <<use>>
+S .down.> E : <<use>>
+S .down.> AJ : <<use>>
+A .down.> AJ : <<use>>
+P .right.> R : <<use>>
+H .right.> BD : <<use>>
+H .down.> R : <<use>>
+@enduml

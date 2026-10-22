@@ -1,0 +1,26 @@
+@startuml U12_comunicacion_timbrado
+!include ../estilo.iuml
+title U12 · Diagrama de comunicación: timbrar un recibo
+allowmixing
+skinparam linetype polyline
+skinparam nodesep 70
+skinparam ranksep 70
+
+' PlantUML no tiene diagrama de comunicación propio; se dibuja con objetos y
+' mensajes numerados sobre los enlaces, que es lo que define UML 2.5 (cap. 17.9).
+
+actor "Nóminas" as N
+object ":Entrega" as E
+object ":cfdi" as C
+object ":PacSimulado" as P
+object ":almacen" as A
+object ":correo" as M
+database "nomina" as BD
+
+N -right- E : 1: timbrar(periodo, contraseña) →
+E -right- C : 2: abrir_csd() →\n4: armar_comprobante() →\n5: sellar() →
+E -down- BD : 3: SELECT recibos pendientes →\n8: INSERT cfdi →\n10: INSERT correo →
+E -down- P : 6: timbrar(xml sellado) →\n← 6.1: UUID
+E -down- A : 7: guardar(XML, PDF) →
+E -down- M : 9: correo_de_recibo() →
+@enduml

@@ -1,0 +1,43 @@
+@startsalt W03_incidencias_nomina_reportes
+scale 2
+title W03 · Bocetos: incidencias, nómina y reportes (datos ilustrativos)
+{
+  {+
+    <b>Incidencias
+    { [ ] Solo pendientes | [Capturar] | [Aprobar] | [Rechazar] }
+    {#
+      Fecha      | Empleado         | Tipo          | Cantidad | Estado    | Capturó
+      2026-10-14 | T0012 LUIS PÉREZ | Falta         | 1 día    | CAPTURADA | supervisor.planta
+      2026-10-15 | T0019 ANA GÓMEZ  | Horas extra   | 3 h      | APROBADA  | supervisor.planta
+      2026-10-16 | T0025 JOSÉ RUIZ  | Incapacidad   | 2 días   | RECHAZADA | gerente.centro
+    }
+  }
+  .
+  {+
+    <b>Nómina
+    { ^Semana 43 · 19 al 25 oct · EN_AUTORIZACION^ | 40 recibos · neto $ 182,904.10 | [Autorizar] | [Rechazar] }
+    {
+      {#
+        Número | Nombre          | Días | Percepciones | Deducciones | Neto
+        T0006  | RENATA MARTINEZ | 7    | 9,831.32     | 2,699.86    | 7,131.46
+        T0008  | REGINA TORRES   | 7    | 5,526.32     | 1,180.11    | 4,346.21
+      } | {+
+        <b>Desglose del recibo
+        SUELDO       600.00 × 7 días       4,200.00
+        ISR          tarifa mensual × 7/30.4  641.73
+        IMSS         SBC 660.18 × 7 días     118.38
+      }
+    }
+  }
+  .
+  {+
+    <b>Reportes
+    { ^Semana 42^ | [Exportar a Excel] }
+    {#
+      Área                 | Trabajadores | Neto pagado | Costo patronal | Costo total
+      Planta de producción | 16           | 78,410.20   | 21,330.15      | 99,740.35
+      Sucursal Centro      | 9            | 39,880.00   | 10,412.77      | 50,292.77
+    }
+  }
+}
+@endsalt

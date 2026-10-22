@@ -1,0 +1,43 @@
+@startuml U10b_estados_incidencia_cfdi_empleado
+!include ../estilo.iuml
+title U10b · Máquinas de estados E2 incidencia, E3 CFDI y E4 empleado
+hide empty description
+skinparam linetype polyline
+
+state "E2 · Incidencia" as E2 {
+  state "CAPTURADA" as I_CAP : la reporta el supervisor
+  state "APROBADA" as I_APR : entra al cálculo
+  state "RECHAZADA" as I_REC : comentario obligatorio
+  [*] --> I_CAP : capturar
+  I_CAP --> I_APR : RH aprueba
+  I_CAP --> I_REC : RH rechaza
+  I_APR --> [*]
+  I_REC --> [*]
+}
+
+state "E3 · CFDI de un recibo" as E3 {
+  state "SELLADO" as C_SEL : firmado con el CSD
+  state "TIMBRADO" as C_TIM : el PAC dio UUID
+  state "RECHAZADO" as C_REC : código PAC1xx a PAC4xx
+  state "CANCELADO" as C_CAN : motivo 01 a 04
+  [*] --> C_SEL : sellar
+  C_SEL --> C_TIM : PAC acepta
+  C_SEL --> C_REC : PAC rechaza
+  C_REC --> [*] : se corrige y se sella\nun CFDI nuevo
+  C_TIM --> C_CAN : cancelar ante el SAT
+  C_TIM --> [*]
+  C_CAN --> [*]
+}
+
+state "E4 · Empleado" as E4 {
+  state "ACTIVO" as P_ACT : tiene contrato vigente
+  state "BAJA" as P_BAJ : baja lógica, se conserva\nel expediente
+  [*] --> P_ACT : alta (empleado + contrato\n+ salario en una transacción)
+  P_ACT --> P_ACT : cambio de salario\n/ queda en historial
+  P_ACT --> P_BAJ : dar de baja [motivo]
+  P_BAJ --> [*]
+}
+
+E2 -[hidden]right-> E3
+E3 -[hidden]right-> E4
+@enduml

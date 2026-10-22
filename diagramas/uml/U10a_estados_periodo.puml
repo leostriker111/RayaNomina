@@ -1,0 +1,34 @@
+@startuml U10a_estados_periodo
+!include ../estilo.iuml
+title U10a · Máquina de estados E1: periodo de nómina
+hide empty description
+skinparam linetype polyline
+
+state "ABIERTO" as ABIERTO : se capturan incidencias
+state "CALCULADO" as CALCULADO : prenómina lista para revisar
+state "EN_AUTORIZACION" as EN_AUTORIZACION : espera a Dirección
+state "RECHAZADO" as RECHAZADO : con motivo escrito
+state "AUTORIZADO" as AUTORIZADO : importes congelados
+state "PAGADO" as PAGADO : layout bancario generado
+state "TIMBRADO" as TIMBRADO : todos los recibos con UUID
+state "CERRADO" as CERRADO : nadie puede modificarlo
+
+[*] -down-> ABIERTO : Nóminas crea el periodo
+ABIERTO -down-> CALCULADO : calcular
+CALCULADO -left-> CALCULADO : recalcular
+CALCULADO -down-> EN_AUTORIZACION : enviar a autorización
+EN_AUTORIZACION -down-> AUTORIZADO : Dirección autoriza
+EN_AUTORIZACION -right-> RECHAZADO : Dirección rechaza
+RECHAZADO -up-> CALCULADO : corregir y recalcular
+AUTORIZADO -down-> PAGADO : dispersar
+PAGADO -right-> PAGADO : timbrar [algún recibo\nrechazado por el PAC]
+PAGADO -down-> TIMBRADO : timbrar [todos timbrados]
+TIMBRADO -down-> CERRADO : cerrar
+CERRADO -down-> [*]
+
+note right of CERRADO
+  Cualquier otro salto lo rechaza la base de datos
+  (trigger validar_transicion_periodo), aunque
+  quien lo intente sea el superusuario.
+end note
+@enduml
