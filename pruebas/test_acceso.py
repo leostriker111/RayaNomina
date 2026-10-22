@@ -43,6 +43,15 @@ def test_contrasena_mala_no_dice_si_el_correo_existe(usuario):
         usuario.entrar("nadie@teocintle.example", "OtraCosa2026")
 
 
+def test_cinco_fallos_bloquean_la_cuenta(usuario):
+    for _ in range(5):
+        with pytest.raises(ErrorDeAcceso):
+            usuario.entrar(CORREO, "Equivocada2026")
+    # Ni con la contraseña correcta entra mientras dure el bloqueo
+    with pytest.raises(ErrorDeAcceso, match="Demasiados intentos"):
+        usuario.entrar(CORREO, INICIAL)
+
+
 def test_correo_inexistente_no_manda_nada(usuario):
     assert usuario.solicitar_codigo("nadie@teocintle.example") is None
 

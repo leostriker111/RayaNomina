@@ -201,6 +201,49 @@ def test_cuota_sindical_solo_a_sindicalizados(parametros_2026, politica_teocintl
     assert "CUOTA_SINDICAL" not in {c.clave for c in recibo.conceptos}
 
 
+def test_aguinaldo_del_panadero(parametros_2026, politica_teocintle):
+    # 450 × 20 días × 365/365 = 9,000. Exento 30 UMA = 30 × 117.31 = 3,519.30; gravado 5,480.70.
+    # ISR por diferencia (art. 96): sueldo mensual 450 × 30.4 = 13,680.
+    #   sin aguinaldo: 1,011.68 + (13,680 − 12,598.03) × 16 %    = 1,184.80
+    #   con aguinaldo: 1,856.84 + (19,160.70 − 17,533.65) × 21.36 % = 2,204.38
+    #   ISR del aguinaldo = 2,204.38 − 1,184.80 = 1,019.58
+    from raya.calculo import calcular_aguinaldo
+    recibo = calcular_aguinaldo(_panadero(politica_teocintle), 365, parametros_2026)
+    aguinaldo = next(c for c in recibo.conceptos if c.clave == "AGUINALDO")
+    assert aguinaldo.importe == D("9000.00")
+    assert aguinaldo.exento == D("3519.30") and aguinaldo.gravado == D("5480.70")
+    assert next(c for c in recibo.conceptos if c.clave == "ISR").importe == D("1019.58")
+    assert recibo.neto == D("9000.00") - D("1019.58")
+
+
+def test_aguinaldo_proporcional(parametros_2026, politica_teocintle):
+    # Entró a mitad de año: 450 × 20 × 182/365 = 4,487.67; exento 3,519.30 (30 UMA), gravado 968.37
+    from raya.calculo import calcular_aguinaldo
+    recibo = calcular_aguinaldo(_panadero(politica_teocintle), 182, parametros_2026)
+    aguinaldo = next(c for c in recibo.conceptos if c.clave == "AGUINALDO")
+    assert aguinaldo.importe == D("4487.67")
+    assert aguinaldo.exento == D("3519.30") and aguinaldo.gravado == D("968.37")
+
+
+def test_reparto_de_ptu_mitad_dias_mitad_salarios():
+    # 30,000 a repartir: 15,000 por días (total 830) y 15,000 por salarios (total 322,000)
+    #   A: 15,000 × 365/830 + 15,000 × 182,500/322,000 = 6,596.39 + 8,501.55 = 15,097.94
+    #   B: 6,596.39 + 15,000 × 109,500/322,000         = 6,596.39 + 5,100.93 = 11,697.32
+    #   C: 15,000 × 100/830 + 15,000 × 30,000/322,000   = 1,807.23 + 1,397.52 = 3,204.74
+    from raya.calculo import repartir_ptu
+    reparto = repartir_ptu(D(30000), {"A": (365, D(500)), "B": (365, D(300)), "C": (100, D(300))})
+    assert reparto["A"][0] == D("15097.94")
+    assert reparto["B"][0] == D("11697.32")
+    assert reparto["C"][0] == D("3204.74")
+
+
+def test_ptu_topada_a_tres_meses():
+    # Con 100,000 a A le tocarían 50,326.46, pero su tope es 500 × 30.4 × 3 = 45,600 (art. 127-VIII)
+    from raya.calculo import repartir_ptu
+    reparto = repartir_ptu(D(100000), {"A": (365, D(500)), "B": (365, D(300)), "C": (100, D(300))})
+    assert reparto["A"][0] == D("45600.00") and "topado" in reparto["A"][1]
+
+
 def test_redondeo_mitad_hacia_arriba():
     assert redondear(D("2.345")) == D("2.35")
     assert redondear(D("2.344")) == D("2.34")

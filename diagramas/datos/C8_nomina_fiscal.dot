@@ -1,0 +1,25 @@
+graph G {
+  graph [rankdir=TB, splines=polyline, nodesep=0.4, ranksep=0.6, fontname="Segoe UI", fontsize=18, labelloc=t, label=<<b>Modelo entidad-relación (Chen) · Fiscal</b><br/><font point-size="11" color="#6B7280">(mín, máx) junto a cada entidad: cuántas veces participa en la relación</font>>, pad=0.3];
+  node [fontname="Segoe UI", fontsize=12, fontcolor="#1F2937", color="#1F2937", penwidth=1.2];
+  edge [color="#1F2937", fontname="Segoe UI", fontsize=10, penwidth=1.1, labeldistance=2.4];
+  "rel_1" [shape=diamond, label="sustituye a", style=filled, fillcolor="#F9FAFB", margin="0.02,0.02", fontsize=11];
+  "cfdi_pk0" [shape=ellipse, label=<<u>id_cfdi</u>>, fontsize=10, margin="0.04,0.02"];
+  "correo" [shape=box, label="correo", style=filled, fillcolor="#E5E7EB", margin="0.2,0.1", fontsize=13];
+  "rel_0" [shape=diamond, label="ampara", style=filled, fillcolor="#F9FAFB", margin="0.02,0.02", fontsize=11];
+  "recibo" [shape=box, label="recibo", color="#6B7280", fontcolor="#6B7280", margin="0.2,0.1"];
+  "cfdi" [shape=box, label="cfdi", style=filled, fillcolor="#E5E7EB", margin="0.2,0.1", fontsize=13];
+  "correo_pk0" [shape=ellipse, label=<<u>id_correo</u>>, fontsize=10, margin="0.04,0.02"];
+  "rel_2" [shape=diamond, label="entrega", style=filled, fillcolor="#F9FAFB", margin="0.02,0.02", fontsize=11];
+  "empleado" [shape=box, label="empleado", color="#6B7280", fontcolor="#6B7280", margin="0.2,0.1"];
+  "rel_3" [shape=diamond, label="notifica a", style=filled, fillcolor="#F9FAFB", margin="0.02,0.02", fontsize=11];
+  "cfdi" -- "rel_1" [taillabel="(0,1)"];
+  "recibo" -- "rel_0" [taillabel="(0,N)"];
+  "empleado" -- "rel_3" [taillabel="(0,N)"];
+  "cfdi" -- "cfdi_pk0";
+  "correo" -- "correo_pk0";
+  "rel_2" -- "correo" [headlabel="(0,1)"];
+  "rel_0" -- "cfdi" [headlabel="(1,1)"];
+  "rel_1" -- "cfdi" [headlabel="(0,1)"];
+  "cfdi" -- "rel_2" [taillabel="(0,N)"];
+  "rel_3" -- "correo" [headlabel="(1,1)"];
+}

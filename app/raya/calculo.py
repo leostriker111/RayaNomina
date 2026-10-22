@@ -574,3 +574,102 @@ def _costo_patronal(recibo, sbc, dias_pagados, imss_patron, parametros):
                                      detalle=f"5% de SBC {sbc} × {dias_pagados}"))
     recibo.conceptos.append(Concepto("ISN", "PATRONAL", gravado=isn,
                                      detalle=f"{parametros.tasa_isn}% de percepciones {recibo.total('PERCEPCION')}"))
+
+
+# =============================================================================
+#  Nóminas extraordinarias: aguinaldo y participación de utilidades (RF-CAL-02, RF-CAL-12)
+# =============================================================================
+
+DIAS_DEL_ANIO = Decimal(365)
+MESES_TOPE_PTU = 3                      # art. 127-VIII LFT: máximo 3 meses de salario
+
+
+def isr_de_un_pago_extraordinario(gravado, salario_diario, parametros):
+    """
+    RN-10 aplicado a un pago que no es del periodo (aguinaldo, PTU). Procedimiento general
+    del art. 96 LISR: se calcula el ISR del mes con el sueldo ordinario SIN el pago y CON el
+    pago; la diferencia es lo que le toca al pago. (El art. 174 del Reglamento permite otro
+    procedimiento opcional; se usa el general porque es el que cualquier contador reproduce.)
+    """
+    if gravado <= 0:
+        return Decimal(0), "Todo exento: no hay ISR"
+    mensual = redondear(salario_diario * DIAS_MES)
+    sin_el_pago = isr_segun_tarifa(mensual, DIAS_MES, parametros.tarifa_mensual)
+    con_el_pago = isr_segun_tarifa(mensual + gravado, DIAS_MES, parametros.tarifa_mensual)
+    isr = max(con_el_pago - sin_el_pago, Decimal(0))
+    return isr, (f"ISR del mes con el pago ({mensual} + {gravado}) = {con_el_pago} menos ISR del mes sin él "
+                 f"({mensual}) = {sin_el_pago}; art. 96 LISR")
+
+
+def _recibo_extraordinario(trabajador, dias, clave, importe, tope_exento, detalle, parametros, causa_isn=True):
+    """Arma el recibo de un pago extraordinario: percepción, ISR, pensión alimenticia e ISN."""
+    sd = trabajador.salario_diario
+    sdi, sbc = salario_base_de_cotizacion(sd, trabajador.politica, trabajador.anios_servicio, parametros)
+    recibo = Recibo(dias_pagados=dias, salario_diario=sd, sdi=sdi, sbc=sbc)
+    exento, gravado = exencion_con_tope(importe, tope_exento)
+    recibo.conceptos.append(Concepto(clave, "PERCEPCION", gravado=gravado, exento=exento, cantidad=dias,
+                                     detalle=detalle))
+    isr, detalle_isr = isr_de_un_pago_extraordinario(gravado, sd, parametros)
+    recibo.conceptos.append(Concepto("ISR", "DEDUCCION", gravado=isr, detalle=detalle_isr))
+    # La pensión alimenticia ordenada por un juez como porcentaje alcanza también a estos pagos
+    for credito in trabajador.creditos:
+        if credito.tipo == "PENSION_ALIMENTICIA" and credito.forma_descuento == "PORCENTAJE":
+            base = importe - isr
+            recibo.conceptos.append(Concepto("PENSION_ALIMENTICIA", "DEDUCCION",
+                                             gravado=redondear(porcentaje(base, credito.valor)),
+                                             detalle=f"{credito.valor}% de {base} (neto del pago)"))
+    if causa_isn:
+        recibo.conceptos.append(Concepto("ISN", "PATRONAL", gravado=redondear(porcentaje(importe, parametros.tasa_isn)),
+                                         detalle=f"{parametros.tasa_isn}% de {importe}"))
+    return recibo
+
+
+def calcular_aguinaldo(trabajador, dias_trabajados_en_el_anio, parametros):
+    """
+    RN-05 y RN-21. Aguinaldo = salario diario × días de aguinaldo de su política × la parte
+    del año que trabajó (art. 87 LFT: proporcional si no completó el año). Exento hasta
+    30 UMA (art. 93-XIV LISR). No genera cuotas IMSS: ya está dentro del SDI de todo el año.
+    """
+    dias = Decimal(min(dias_trabajados_en_el_anio, 365))
+    dias_aguinaldo = trabajador.politica.dias_aguinaldo
+    importe = redondear(trabajador.salario_diario * dias_aguinaldo * dias / DIAS_DEL_ANIO)
+    detalle = (f"{trabajador.salario_diario} × {dias_aguinaldo} días × {dias}/365 días trabajados (art. 87 LFT); "
+               "exento hasta 30 UMA")
+    return _recibo_extraordinario(trabajador, dias, "AGUINALDO", importe, parametros.uma_diaria * 30, detalle,
+                                  parametros)
+
+
+def repartir_ptu(monto_total, participantes):
+    """
+    RN-26 · art. 123 LFT. El monto a repartir se divide en DOS mitades iguales:
+      * una se reparte en proporción a los DÍAS trabajados en el año;
+      * la otra en proporción a los SALARIOS devengados en el año.
+    Tope (art. 127-VIII): tres meses de salario del trabajador. Lo que excede el tope no se
+    reparte a los demás.
+    participantes: {clave: (dias_trabajados, salario_diario)}  ->  {clave: (importe, detalle)}
+    """
+    mitad = Decimal(monto_total) / 2
+    total_dias = sum((Decimal(dias) for dias, _ in participantes.values()), Decimal(0))
+    total_salarios = sum((Decimal(dias) * sd for dias, sd in participantes.values()), Decimal(0))
+    resultado = {}
+    for clave, (dias, sd) in participantes.items():
+        por_dias = mitad * Decimal(dias) / total_dias
+        por_salario = mitad * Decimal(dias) * sd / total_salarios
+        importe = redondear(por_dias + por_salario)
+        tope = redondear(sd * DIAS_MES * MESES_TOPE_PTU)
+        detalle = f"por días {redondear(por_dias)} + por salario {redondear(por_salario)}"
+        if importe > tope:
+            detalle += f"; topado a 3 meses de salario ({tope}, art. 127-VIII LFT)"
+            importe = tope
+        resultado[clave] = (importe, detalle)
+    return resultado
+
+
+def calcular_ptu(trabajador, importe, dias_trabajados, detalle, parametros):
+    """
+    RN-22. PTU exenta hasta 15 UMA (art. 93-XIV LISR). No integra salario para el IMSS
+    (art. 27-IV LSS) ni causa el impuesto sobre nómina en Puebla (la Ley de Hacienda del
+    Estado la excluye de la base, como la mayoría de los estados).
+    """
+    return _recibo_extraordinario(trabajador, Decimal(dias_trabajados), "PTU", importe, parametros.uma_diaria * 15,
+                                  detalle + "; exenta hasta 15 UMA", parametros, causa_isn=False)

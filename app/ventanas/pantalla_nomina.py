@@ -7,6 +7,7 @@ concepto (RF-CAL-09): así RH puede explicarle a un trabajador de dónde salió 
 peso. Las acciones de la barra cambian según el estado del periodo y el rol.
 """
 import os
+from datetime import date
 from tkinter import messagebox
 
 import customtkinter as ctk
@@ -17,7 +18,7 @@ from raya.entrega import Entrega
 from raya.nomina import ErrorDeNomina, Nomina
 from ventanas import estilo
 
-PERIODICIDAD = {"02": "Semanal", "04": "Quincenal"}
+PERIODICIDAD = {"02": "Semanal", "04": "Quincenal", "99": "Extraordinaria"}
 
 # estado del periodo -> (texto del botón, método, permiso)
 ACCIONES = {
@@ -41,6 +42,16 @@ class PantallaNomina(ctk.CTkFrame):
         self.nomina = Nomina(sesion)
         self.entrega = Entrega(sesion) if sesion.puede("NOMINA_TIMBRAR") else None
         estilo.encabezado(self, "Nómina", "Calcular, autorizar, pagar, timbrar y entregar cada periodo")
+
+        if sesion.puede("NOMINA_CALCULAR"):
+            nuevos = estilo.barra(self)
+            ctk.CTkLabel(nuevos, text="Abrir:", text_color=estilo.GRIS).pack(side="left")
+            estilo.boton(nuevos, "Siguiente semana", lambda: self.abrir_periodo("02"), principal=False,
+                         ancho=150).pack(side="left", padx=4)
+            estilo.boton(nuevos, "Siguiente quincena", lambda: self.abrir_periodo("04"), principal=False,
+                         ancho=150).pack(side="left", padx=4)
+            estilo.boton(nuevos, "Aguinaldo o PTU", self.abrir_extraordinaria, principal=False,
+                         ancho=150).pack(side="left", padx=4)
 
         self.barra = estilo.barra(self)
         self.resumen = ctk.CTkLabel(self.barra, text="Elige un periodo", text_color=estilo.GRIS)
@@ -78,7 +89,12 @@ class PantallaNomina(ctk.CTkFrame):
 
     # ------------------------------------------------------------------ periodos
     def cargar_periodos(self):
-        filas = [(p[0], PERIODICIDAD[p[1]], f"{p[3]}/{p[2]}", p[4], p[5], p[6], p[7]) for p in self.nomina.periodos()]
+        filas = []
+        for p in self.nomina.periodos():
+            tipo = PERIODICIDAD[p[1]]
+            if p[1] == "99":
+                tipo = {"AGUINALDO": "Aguinaldo", "PTU": "PTU"}[p[8]]
+            filas.append((p[0], tipo, f"{p[3]}/{p[2]}", p[4], p[5], p[6], p[7]))
         estilo.llenar(self.tabla_periodos, filas, columna_estado=6)
         if self.periodo_actual and str(self.periodo_actual) in self.tabla_periodos.get_children():
             self.tabla_periodos.selection_set(str(self.periodo_actual))
@@ -142,6 +158,27 @@ class PantallaNomina(ctk.CTkFrame):
         self.elegir_periodo()
         return resultado
 
+    def abrir_periodo(self, periodicidad):
+        try:
+            self.periodo_actual = self.nomina.abrir_periodo(periodicidad)
+        except ErrorDeNomina as error:
+            messagebox.showwarning("Nómina", str(error))
+            return
+        self.cargar_periodos()
+        self.elegir_periodo()
+
+    def abrir_extraordinaria(self):
+        datos = Extraordinaria(self).resultado
+        if not datos:
+            return
+        try:
+            self.periodo_actual = self.nomina.abrir_extraordinaria(*datos)
+        except ErrorDeNomina as error:
+            messagebox.showwarning("Nómina", str(error))
+            return
+        self.cargar_periodos()
+        self.elegir_periodo()
+
     def calcular(self):
         def mensaje(avisos):
             if not avisos:
@@ -183,6 +220,48 @@ class PantallaNomina(ctk.CTkFrame):
     def cerrar(self):
         if messagebox.askyesno("Cerrar", "Un periodo cerrado queda de solo lectura. ¿Cerrar?"):
             self._hacer(lambda: self.entrega.cerrar(self.periodo_actual), "Periodo cerrado.")
+
+
+class Extraordinaria(ctk.CTkToplevel):
+    """
+    Nómina extraordinaria: aguinaldo (antes del 20 de diciembre, art. 87 LFT) o PTU
+    (a más tardar en mayo, art. 122 LFT; el monto es el 10 % de la renta gravable).
+    """
+
+    def __init__(self, padre):
+        super().__init__(padre)
+        estilo.poner_icono(self)
+        self.resultado = None
+        self.title("Nómina extraordinaria")
+        self.geometry("400x330")
+        self.transient(padre.winfo_toplevel())
+        self.grab_set()
+        ctk.CTkLabel(self, text="Tipo", text_color=estilo.GRIS).pack(anchor="w", padx=24, pady=(14, 0))
+        self.clase = ctk.CTkSegmentedButton(self, values=["AGUINALDO", "PTU"], selected_color=estilo.AZUL)
+        self.clase.set("AGUINALDO")
+        self.clase.pack(anchor="w", padx=24)
+        ctk.CTkLabel(self, text="Fecha de pago (AAAA-MM-DD)", text_color=estilo.GRIS).pack(anchor="w", padx=24,
+                                                                                         pady=(10, 0))
+        self.fecha = ctk.CTkEntry(self, width=200)
+        self.fecha.insert(0, f"{date.today().year}-12-18")
+        self.fecha.pack(anchor="w", padx=24)
+        ctk.CTkLabel(self, text="Monto de PTU a repartir (solo PTU)", text_color=estilo.GRIS).pack(
+            anchor="w", padx=24, pady=(10, 0))
+        self.monto = ctk.CTkEntry(self, width=200, placeholder_text="10 % de la renta gravable")
+        self.monto.pack(anchor="w", padx=24)
+        self.error = ctk.CTkLabel(self, text="", text_color=estilo.ROJO, wraplength=340)
+        self.error.pack(pady=4)
+        estilo.boton(self, "Abrir", self.aceptar).pack(pady=6)
+        self.wait_window()
+
+    def aceptar(self):
+        try:
+            fecha = date.fromisoformat(self.fecha.get().strip())
+        except ValueError:
+            self.error.configure(text="La fecha va como AAAA-MM-DD.")
+            return
+        self.resultado = (self.clase.get(), fecha, self.monto.get().strip() or None)
+        self.destroy()
 
 
 class PedirContrasena(ctk.CTkToplevel):

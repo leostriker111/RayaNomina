@@ -1,0 +1,26 @@
+digraph G {
+  graph [layout=neato, splines=line, rankdir=TB, splines=polyline, nodesep=0.6, ranksep=1.0, fontname="Segoe UI", fontsize=18, labelloc=t, label=<<b>Base nomina: panorama por área</b><br/><font point-size="11" color="#6B7280">cada flecha va del área que tiene la tabla padre al área de la tabla hija; el número dice cuántas llaves foráneas las unen.<br/>Archivos (la tabla archivo) la usan casi todas las áreas: sus relaciones se ven en su propio diagrama.</font>>, pad=0.3];
+  node [shape=plain, fontname="Segoe UI", fontsize=11, fontcolor="#1F2937"];
+  edge [color="#1F2937", fontname="Segoe UI", fontsize=10, arrowsize=0.9, penwidth=1.1];
+  "Archivos" [pos="0,12!", label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#1F2937"><tr><td bgcolor="#E5E7EB"><b>Archivos</b></td></tr><tr><td align="left">archivo</td></tr></table>>];
+  "Asistencia" [pos="16.5,4!", label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#1F2937"><tr><td bgcolor="#E5E7EB"><b>Asistencia</b></td></tr><tr><td align="left">incidencia</td></tr><tr><td align="left">registro_jornada</td></tr><tr><td align="left">tipo_incidencia</td></tr></table>>];
+  "Auditoría" [pos="16.5,12!", label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#1F2937"><tr><td bgcolor="#E5E7EB"><b>Auditoría</b></td></tr><tr><td align="left">bitacora_auditoria</td></tr></table>>];
+  "Fiscal" [pos="9.8,3.8!", label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#1F2937"><tr><td bgcolor="#E5E7EB"><b>Fiscal</b></td></tr><tr><td align="left">cfdi</td></tr><tr><td align="left">correo</td></tr></table>>];
+  "Nómina" [pos="12,0!", label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#1F2937"><tr><td bgcolor="#E5E7EB"><b>Nómina</b></td></tr><tr><td align="left">concepto</td></tr><tr><td align="left">dispersion</td></tr><tr><td align="left">periodo</td></tr><tr><td align="left">recibo</td></tr><tr><td align="left">recibo_concepto</td></tr></table>>];
+  "Organización" [pos="0,8!", label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#1F2937"><tr><td bgcolor="#E5E7EB"><b>Organización</b></td></tr><tr><td align="left">area</td></tr><tr><td align="left">area_supervisor</td></tr><tr><td align="left">certificado_csd</td></tr><tr><td align="left">empresa</td></tr><tr><td align="left">puesto</td></tr><tr><td align="left">turno</td></tr></table>>];
+  "Parámetros" [pos="4,0!", label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#1F2937"><tr><td bgcolor="#E5E7EB"><b>Parámetros</b></td></tr><tr><td align="left">cuota_cesantia</td></tr><tr><td align="left">cuota_imss</td></tr><tr><td align="left">dia_festivo</td></tr><tr><td align="left">parametro_anual</td></tr><tr><td align="left">tarifa_isr</td></tr><tr><td align="left">valor_uma</td></tr></table>>];
+  "Personal" [pos="12,8!", label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#1F2937"><tr><td bgcolor="#E5E7EB"><b>Personal</b></td></tr><tr><td align="left">banco</td></tr><tr><td align="left">contrato</td></tr><tr><td align="left">credito</td></tr><tr><td align="left">cuenta_pago</td></tr><tr><td align="left">documento</td></tr><tr><td align="left">empleado</td></tr><tr><td align="left">historial_salario</td></tr></table>>];
+  "Prestaciones" [pos="7,5.6!", label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#1F2937"><tr><td bgcolor="#E5E7EB"><b>Prestaciones</b></td></tr><tr><td align="left">prestacion</td></tr><tr><td align="left">prestacion_empleado</td></tr><tr><td align="left">prestacion_puesto</td></tr></table>>];
+  "Nómina" -> "Asistencia" [label=" 1 relación ", fontcolor="#6B7280"];
+  "Nómina" -> "Fiscal" [label=" 1 relación ", fontcolor="#6B7280"];
+  "Nómina" -> "Prestaciones" [label=" 1 relación ", fontcolor="#6B7280"];
+  "Organización" -> "Archivos" [label=" 1 relación ", fontcolor="#6B7280"];
+  "Organización" -> "Nómina" [label=" 1 relación ", fontcolor="#6B7280"];
+  "Organización" -> "Personal" [label=" 4 relaciones ", fontcolor="#6B7280"];
+  "Organización" -> "Prestaciones" [label=" 2 relaciones ", fontcolor="#6B7280"];
+  "Parámetros" -> "Nómina" [label=" 1 relación ", fontcolor="#6B7280"];
+  "Personal" -> "Asistencia" [label=" 2 relaciones ", fontcolor="#6B7280"];
+  "Personal" -> "Fiscal" [label=" 1 relación ", fontcolor="#6B7280"];
+  "Personal" -> "Nómina" [label=" 2 relaciones ", fontcolor="#6B7280"];
+  "Personal" -> "Prestaciones" [label=" 1 relación ", fontcolor="#6B7280"];
+}
