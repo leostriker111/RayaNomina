@@ -68,7 +68,10 @@ class Aplicacion(ctk.CTk):
         self.campo_contrasena.bind("<Return>", lambda evento: self.entrar())
         estilo.boton(tarjeta, "Entrar", self.entrar, ancho=320).pack(padx=40, pady=(14, 6))
         self.mensaje = ctk.CTkLabel(tarjeta, text="", text_color=estilo.ROJO, wraplength=320)
-        self.mensaje.pack(padx=40, pady=(2, 26))
+        self.mensaje.pack(padx=40, pady=(2, 0))
+        ctk.CTkButton(tarjeta, text="¿Olvidaste tu contraseña?", fg_color="transparent", hover_color="#EEF1F4",
+                      text_color=estilo.AZUL_CLARO, font=(estilo.LETRA, 12, "underline"), height=24,
+                      command=lambda: RecuperarContrasena(self, self.campo_correo.get())).pack(pady=(0, 22))
         self.campo_correo.focus()
 
     def entrar(self):
@@ -163,6 +166,61 @@ class Aplicacion(ctk.CTk):
             ctk.CTkLabel(tarjeta, text=titulo, font=(estilo.LETRA, 12), text_color=estilo.GRIS,
                          wraplength=170, justify="left").pack(anchor="w", padx=14, pady=(14, 0))
             ctk.CTkLabel(tarjeta, text=valor, font=(estilo.LETRA, 30, "bold"), text_color=color).pack(anchor="w", padx=14)
+
+
+class RecuperarContrasena(ctk.CTkToplevel):
+    """
+    Dos pasos: 1) pedir el código al correo; 2) escribir el código y la contraseña nueva.
+    El mensaje del paso 1 es el mismo exista o no el correo (no revela quién está registrado).
+    """
+
+    def __init__(self, padre, correo):
+        super().__init__(padre)
+        self.title("Restablecer contraseña")
+        self.geometry("400x470")
+        self.transient(padre)
+        self.grab_set()
+        ctk.CTkLabel(self, text="1. Tu correo", text_color=estilo.GRIS).pack(anchor="w", padx=24, pady=(16, 0))
+        self.correo = ctk.CTkEntry(self, width=340)
+        self.correo.insert(0, correo)
+        self.correo.pack(padx=24)
+        estilo.boton(self, "Enviarme un código", self.pedir, principal=False, ancho=340).pack(padx=24, pady=8)
+        self.aviso = ctk.CTkLabel(self, text="", text_color=estilo.GRIS, wraplength=340, justify="left")
+        self.aviso.pack(padx=24)
+        self.campos = []
+        for texto in ("2. Código de 6 dígitos", "Contraseña nueva (10+ caracteres, letras y números)",
+                      "Repite la contraseña nueva"):
+            ctk.CTkLabel(self, text=texto, text_color=estilo.GRIS).pack(anchor="w", padx=24, pady=(8, 0))
+            campo = ctk.CTkEntry(self, width=340, show="" if texto.startswith("2.") else "•")
+            campo.pack(padx=24)
+            self.campos.append(campo)
+        self.error = ctk.CTkLabel(self, text="", text_color=estilo.ROJO, wraplength=340)
+        self.error.pack(pady=4)
+        estilo.boton(self, "Cambiar contraseña", self.cambiar, ancho=340).pack(padx=24, pady=4)
+
+    def pedir(self):
+        try:
+            modo = Acceso().solicitar_codigo(self.correo.get())
+        except (psycopg.Error, OSError):
+            self.error.configure(text="No se pudo enviar el código. Revisa la conexión e inténtalo de nuevo.")
+            return
+        texto = "Si el correo está registrado, te llegará un código que vence en 15 minutos."
+        if modo == "PRUEBA":
+            texto += "\n(Modo de pruebas: el correo está en la carpeta buzon_pruebas.)"
+        self.aviso.configure(text=texto)
+
+    def cambiar(self):
+        codigo, nueva, otra = (campo.get() for campo in self.campos)
+        if nueva != otra:
+            self.error.configure(text="Las contraseñas nuevas no coinciden.")
+            return
+        try:
+            Acceso().restablecer_con_codigo(self.correo.get(), codigo, nueva)
+        except ErrorDeAcceso as error:
+            self.error.configure(text=str(error))
+            return
+        messagebox.showinfo("Raya", "Listo: ya puedes entrar con tu contraseña nueva.", parent=self)
+        self.destroy()
 
 
 class CambiarContrasena(ctk.CTkToplevel):

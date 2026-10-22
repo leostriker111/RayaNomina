@@ -112,11 +112,51 @@ def paso_reportes():
 def paso_supervisor():
     entrar("supervisor.planta@teocintle.example", "Planta2026sup")
     foto("09_menu_supervisor")
+
+
+def _foto_de_ventana(ventana, nombre):
+    ventana.update()
+    app.after(300)
+    ventana.update()
+    capturar(ventana.winfo_id(), DESTINO / f"{nombre}.png")
+    ventana.destroy()
+
+
+def paso_recuperar():
+    app.mostrar_inicio_de_sesion()
+    _foto_de_ventana(principal.RecuperarContrasena(app, "rh@teocintle.example"), "10_recuperar_contrasena")
+
+
+def paso_configuracion():
+    entrar("soporte@raya.example", "Soporte2026raya")
+    app.abrir("Configuración", principal.PantallaConfiguracion)
+    foto("11_configuracion_empresa")
+    pantalla = pantalla_actual()
+    pantalla.secciones.set("3 · Áreas, puestos y turnos")
+    foto("12_configuracion_catalogos")
+    pantalla.secciones.set("4 · Usuarios")
+    foto("13_configuracion_usuarios")
+
+
+def paso_alta_con_forma_de_pago():
+    from ventanas.pantalla_empleados import Formulario
+    entrar("rh@teocintle.example", "Personal2026rh")
+    app.abrir("Empleados", principal.PantallaEmpleados)
+    pantalla = pantalla_actual()
+    ventana = Formulario(pantalla, pantalla.empleados, pantalla.catalogos, None, al_guardar=pantalla.cargar)
+    ventana.winfo_children()[0].set("Forma de pago")
+    _foto_de_ventana(ventana, "14_alta_forma_de_pago")
+
+
+def paso_checador():
+    app.abrir("Incidencias", principal.PantallaIncidencias)
+    foto("15_incidencias_y_checador")
     app.destroy()
 
 
 pasos = [paso_login, paso_inicio, paso_empleados, paso_formulario, paso_incidencias, paso_nomina, paso_autorizacion,
-         paso_reportes, paso_supervisor]
+         paso_reportes, paso_supervisor, paso_recuperar, paso_configuracion, paso_alta_con_forma_de_pago,
+         paso_checador]
 
 
 def siguiente(indice=0):

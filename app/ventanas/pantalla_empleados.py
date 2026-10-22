@@ -124,6 +124,9 @@ class Formulario(ctk.CTkToplevel):
         laborales = secciones.add("Puesto y contrato")
         self._campos_personales(personales)
         self._campos_laborales(laborales)
+        if id_empleado is None:
+            # En el alta la forma de pago se captura del formato que el trabajador firma al contratarse
+            self._campos_de_pago(secciones.add("Forma de pago"))
 
         pie = ctk.CTkFrame(self, fg_color="transparent")
         pie.pack(fill="x", padx=16, pady=(4, 14))
@@ -134,14 +137,14 @@ class Formulario(ctk.CTkToplevel):
         if id_empleado is not None:
             self._cargar(empleados.obtener(id_empleado))
 
-    def _campo(self, contenedor, fila, columna, etiqueta, clave, valores=None, ancho=230):
+    def _campo(self, contenedor, fila, columna, etiqueta, clave, valores=None, ancho=230, columnas=1):
         ctk.CTkLabel(contenedor, text=etiqueta, text_color=estilo.GRIS, font=(estilo.LETRA, 11)).grid(
-            row=fila * 2, column=columna, sticky="w", padx=12, pady=(8, 0))
+            row=fila * 2, column=columna, columnspan=columnas, sticky="w", padx=12, pady=(8, 0))
         if valores is None:
             control = ctk.CTkEntry(contenedor, width=ancho, corner_radius=4)
         else:
             control = ctk.CTkComboBox(contenedor, width=ancho, values=valores, state="readonly", corner_radius=4)
-        control.grid(row=fila * 2 + 1, column=columna, sticky="w", padx=12)
+        control.grid(row=fila * 2 + 1, column=columna, columnspan=columnas, sticky="w", padx=12)
         self.campos[clave] = control
 
     def _campos_personales(self, marco):
@@ -174,8 +177,22 @@ class Formulario(ctk.CTkToplevel):
         self._campo(marco, 4, 0, "Salario diario *", "salario_diario")
         self._campo(marco, 4, 1, "Periodicidad de pago *", "periodicidad", list(PERIODICIDADES.values()))
         ctk.CTkLabel(marco, text="El salario no puede ser menor al mínimo vigente; cambiarlo deja historial "
-                                 "y requiere permiso de salarios.", text_color=estilo.GRIS, wraplength=460,
+                                 "y requiere permiso de salarios.", text_color=estilo.GRIS, wraplength=460, justify="left",
                      font=(estilo.LETRA, 11)).grid(row=10, column=0, columnspan=2, sticky="w", padx=12, pady=12)
+
+    def _campos_de_pago(self, marco):
+        self._campo(marco, 0, 0, "Forma de pago * (la elige el trabajador)", "metodo",
+                    ["TRANSFERENCIA", "EFECTIVO", "CHEQUE"])
+        self._campo(marco, 0, 1, "Banco", "banco", [""] + [f"{c} {n}" for c, n in self.catalogos["bancos"]])
+        self._campo(marco, 1, 0, "CLABE (18 dígitos)", "clabe")
+        self._campo(marco, 1, 1, "Titular (si se deja vacío: el trabajador)", "titular")
+        self._campo(marco, 2, 0, "Evidencia del consentimiento *", "evidencia_pago", ancho=484, columnas=2)
+        self._poner("metodo", "TRANSFERENCIA")
+        self._poner("evidencia_pago", f"Formato FP-01 firmado en la contratación el {date.today():%d/%m/%Y}")
+        ctk.CTkLabel(marco, text="Art. 101 LFT: el patrón no puede imponer el banco. Si después el trabajador quiere "
+                                 "cambiarlo, firma un formato nuevo y RH usa «Forma de pago» en la lista.",
+                     text_color=estilo.GRIS, wraplength=460, justify="left", font=(estilo.LETRA, 11)).grid(
+            row=10, column=0, columnspan=2, sticky="w", padx=12, pady=12)
 
     def _poner(self, clave, valor):
         control = self.campos[clave]
@@ -205,6 +222,8 @@ class Formulario(ctk.CTkToplevel):
         datos["id_turno"] = next((i for i, n in self.catalogos["turnos"] if n == datos["turno"]), None)
         datos["tipo_contrato"] = datos["tipo_contrato"][:2]
         datos["periodicidad_pago"] = next((k for k, v in PERIODICIDADES.items() if v == datos["periodicidad"]), "")
+        if "banco" in datos:
+            datos["clave_banco"] = datos["banco"][:3] or None
         return datos
 
     def guardar(self):
@@ -212,8 +231,8 @@ class Formulario(ctk.CTkToplevel):
         try:
             if self.id_empleado is None:
                 self.empleados.alta(datos)
-                messagebox.showinfo("Empleados", "Empleado dado de alta. Se le envió el correo para que elija "
-                                                 "su forma de pago.", parent=self)
+                messagebox.showinfo("Empleados", "Empleado dado de alta con su contrato, salario y forma de pago.",
+                                    parent=self)
             else:
                 self.empleados.cambiar(self.id_empleado, datos)
         except ErrorDeNomina as error:
@@ -256,7 +275,8 @@ class FormaDePago(ctk.CTkToplevel):
         self.titular.insert(0, f"{datos['nombre']} {datos['primer_apellido']} {datos['segundo_apellido'] or ''}".strip())
         self.titular.pack(anchor="w", padx=16, pady=4)
         self.evidencia = ctk.CTkTextbox(marco, width=460, height=80)
-        self.evidencia.insert("1.0", "Respuesta del trabajador al correo del " + date.today().strftime("%d/%m/%Y") + ": ")
+        self.evidencia.insert("1.0", "Formato FP-01 de cambio de forma de pago firmado el "
+                              + date.today().strftime("%d/%m/%Y") + ": ")
         self.evidencia.pack(anchor="w", padx=16, pady=6)
         self.error = ctk.CTkLabel(marco, text="", text_color=estilo.ROJO, wraplength=460)
         self.error.pack(anchor="w", padx=16)

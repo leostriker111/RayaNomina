@@ -2,11 +2,13 @@
 Pantalla de Incidencias: el supervisor captura (solo de sus áreas) y Recursos
 Humanos aprueba o rechaza. Una incidencia rechazada no afecta el pago.
 """
-from datetime import date
-from tkinter import messagebox
+import os
+from datetime import date, timedelta
+from tkinter import filedialog, messagebox
 
 import customtkinter as ctk
 
+from raya.checador import Checador
 from raya.incidencias import Incidencias
 from raya.nomina import ErrorDeNomina
 from ventanas import estilo
@@ -28,6 +30,18 @@ class PantallaIncidencias(ctk.CTkFrame):
             estilo.boton(barra, "Aprobar", self.aprobar).pack(side="right", padx=4)
         estilo.boton(barra, "+ Capturar", self.capturar, principal=not sesion.puede("INCIDENCIAS_APROBAR")).pack(
             side="right", padx=4)
+
+        # Registro electrónico de jornada: escáner QR + Excel (art. 132-XXXIV LFT)
+        checador = estilo.barra(self)
+        ctk.CTkLabel(checador, text="Checador:", text_color=estilo.GRIS).pack(side="left")
+        estilo.boton(checador, "Importar Excel del escáner", self.importar_checador, principal=False,
+                     ancho=200).pack(side="left", padx=4)
+        estilo.boton(checador, "Proponer incidencias de la semana", self.proponer, principal=False,
+                     ancho=240).pack(side="left", padx=4)
+        estilo.boton(checador, "Imprimir gafetes QR", self.gafetes, principal=False, ancho=160).pack(side="left",
+                                                                                                    padx=4)
+        estilo.boton(checador, "Exportar registro de jornada", self.exportar_registro, principal=False,
+                     ancho=210).pack(side="left", padx=4)
         marco = estilo.tarjeta(self)
         marco.pack(fill="both", expand=True, padx=24, pady=(4, 16))
         self.tabla = estilo.tabla(marco, [
@@ -62,6 +76,91 @@ class PantallaIncidencias(ctk.CTkFrame):
 
     def capturar(self):
         Captura(self, self.incidencias, self.cargar)
+
+    # ------------------------------------------------------------------ checador
+    def importar_checador(self):
+        ruta = filedialog.askopenfilename(title="Archivo del escáner o del reloj checador",
+                                          filetypes=[("Excel o CSV", "*.xlsx *.csv")])
+        if not ruta:
+            return
+        try:
+            resumen = Checador(self.sesion).importar(ruta)
+        except ErrorDeNomina as error:
+            messagebox.showwarning("Checador", str(error))
+            return
+        texto = f"Jornadas guardadas: {resumen['jornadas']}\nSin salida registrada: {resumen['abiertas']}"
+        if resumen["desconocidos"]:
+            texto += "\n\nCódigos que no son de tus áreas o no existen:\n" + ", ".join(resumen["desconocidos"])
+        messagebox.showinfo("Checador", texto)
+
+    def proponer(self):
+        hoy = date.today()
+        lunes = hoy - timedelta(days=hoy.weekday())
+        try:
+            propuestas = Checador(self.sesion).proponer_incidencias(lunes, hoy)
+        except ErrorDeNomina as error:
+            messagebox.showwarning("Checador", str(error))
+            return
+        if not propuestas:
+            messagebox.showinfo("Checador", "El registro de jornada no muestra faltas, retardos ni horas extra "
+                                            "pendientes de capturar esta semana.")
+            return
+        Propuestas(self, propuestas, self.incidencias, self.cargar)
+
+    def gafetes(self):
+        destino = filedialog.asksaveasfilename(defaultextension=".pdf", initialfile="gafetes_qr.pdf",
+                                               filetypes=[("PDF", "*.pdf")])
+        if destino:
+            cuantos = Checador(self.sesion).gafetes_pdf(destino)
+            messagebox.showinfo("Checador", f"{cuantos} gafetes listos para imprimir en hoja carta.")
+            os.startfile(destino)
+
+    def exportar_registro(self):
+        destino = filedialog.asksaveasfilename(defaultextension=".xlsx", initialfile="registro_de_jornada.xlsx",
+                                               filetypes=[("Excel", "*.xlsx")])
+        if destino:
+            hoy = date.today()
+            cuantos = Checador(self.sesion).exportar_registro(hoy - timedelta(days=31), hoy, destino)
+            messagebox.showinfo("Checador", f"{cuantos} jornadas del último mes exportadas.")
+
+
+class Propuestas(ctk.CTkToplevel):
+    """Lo que el registro de jornada sugiere. El supervisor marca las que procedan y las captura."""
+
+    def __init__(self, padre, propuestas, incidencias, al_terminar):
+        super().__init__(padre)
+        self.propuestas, self.incidencias, self.al_terminar = propuestas, incidencias, al_terminar
+        self.title("Propuestas del checador")
+        self.geometry("900x520")
+        self.configure(fg_color=estilo.FONDO)
+        self.transient(padre.winfo_toplevel())
+        self.grab_set()
+        ctk.CTkLabel(self, text="Selecciona las que procedan (Ctrl+clic para varias) y captúralas. "
+                                "Recursos Humanos las aprobará después.", text_color=estilo.GRIS).pack(
+            anchor="w", padx=16, pady=(12, 4))
+        marco = estilo.tarjeta(self)
+        marco.pack(fill="both", expand=True, padx=16, pady=4)
+        self.tabla = estilo.tabla(marco, [("fecha", "Fecha", 95, "center"), ("empleado", "Trabajador", 230, "w"),
+                                          ("tipo", "Incidencia", 110, "w"), ("cantidad", "Cantidad", 70, "e"),
+                                          ("motivo", "Por qué", 330, "w")], alto=14)
+        self.tabla.configure(selectmode="extended")
+        estilo.llenar(self.tabla, [(i, p["fecha"], p["empleado"], p["tipo"], p["cantidad"], p["motivo"])
+                                   for i, p in enumerate(propuestas)])
+        estilo.boton(self, "Capturar seleccionadas", self.capturar, ancho=200).pack(anchor="e", padx=16, pady=10)
+
+    def capturar(self):
+        errores = []
+        for iid in self.tabla.selection():
+            p = self.propuestas[int(iid)]
+            try:
+                self.incidencias.capturar(p["id_empleado"], p["tipo"], p["fecha"], p["cantidad"],
+                                          descripcion=f"Del checador: {p['motivo']}")
+            except ErrorDeNomina as error:
+                errores.append(f"{p['empleado']} {p['fecha']}: {error}")
+        if errores:
+            messagebox.showwarning("Checador", "\n".join(errores), parent=self)
+        self.al_terminar()
+        self.destroy()
 
 
 class Captura(ctk.CTkToplevel):

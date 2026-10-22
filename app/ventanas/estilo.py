@@ -30,7 +30,8 @@ LETRA = "Segoe UI"
 COLOR_DE_ESTADO = {
     "ABIERTO": GRIS, "CALCULADO": AZUL_CLARO, "EN_AUTORIZACION": AMBAR, "RECHAZADO": ROJO,
     "AUTORIZADO": VERDE, "PAGADO": VERDE, "TIMBRADO": AZUL, "CERRADO": GRIS,
-    "CAPTURADA": AMBAR, "APROBADA": VERDE, "RECHAZADA": ROJO, "BAJA": ROJO, "BLOQUEADO": ROJO,   # ACTIVO va sin color: es lo normal
+    "CAPTURADA": AMBAR, "RECHAZADA": ROJO, "BAJA": ROJO, "BLOQUEADO": ROJO,
+    # ACTIVO y APROBADA van sin color: son lo normal, y si todo se pinta nada resalta
 }
 
 

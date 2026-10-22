@@ -151,8 +151,8 @@ class PantallaConfiguracion(ctk.CTkFrame):
                                          [("nombre", "Puesto", 170, "w"), ("rango", "Salario diario", 130, "e")],
                                          self.nuevo_puesto)
         self.tabla_turnos = self._lista(columnas, 2, "Turnos",
-                                        [("nombre", "Turno", 130, "w"), ("horario", "Horario", 120, "center"),
-                                         ("horas", "Horas", 50, "e")], self.nuevo_turno)
+                                        [("nombre", "Turno", 120, "w"), ("horario", "Horario", 100, "center"),
+                                         ("horas", "Horas", 55, "center")], self.nuevo_turno)
         self._cargar_catalogos()
 
     def _lista(self, columnas, indice, titulo, definicion, al_agregar):
@@ -193,10 +193,11 @@ class PantallaConfiguracion(ctk.CTkFrame):
 
     # ------------------------------------------------------------------ 4 · Usuarios
     def _seccion_usuarios(self, marco):
+        ctk.CTkLabel(marco, text="Nadie ve contraseñas: el sistema genera una temporal que se entrega en persona "
+                                 "y que el usuario cambia al entrar.", text_color=estilo.GRIS).pack(
+            anchor="w", padx=12, pady=(8, 0))
         barra = ctk.CTkFrame(marco, fg_color="transparent")
         barra.pack(fill="x", padx=8, pady=6)
-        ctk.CTkLabel(barra, text="Nadie ve contraseñas: el sistema genera una temporal que se entrega en persona "
-                                 "y que el usuario cambia al entrar.", text_color=estilo.GRIS).pack(side="left")
         estilo.boton(barra, "Desactivar / activar", self.cambiar_activo, peligro=True, ancho=160).pack(side="right",
                                                                                                     padx=4)
         estilo.boton(barra, "Restablecer contraseña", self.restablecer, principal=False, ancho=170).pack(side="right",
