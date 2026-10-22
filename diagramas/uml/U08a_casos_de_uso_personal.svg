@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1075" height="1217" viewBox="0 0 1075 1217" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="punta" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto">
+<polyline points="0,0 11,5 0,10" fill="none" stroke="#1F2937" stroke-width="1.4"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<text x="538" y="30" text-anchor="middle" font-size="19" font-weight="bold" fill="#1F2937">U08a · Casos de uso: configuración, acceso, personal e incidencias</text>
+<rect x="195.0" y="45" width="640.0" height="1096.6" fill="none" stroke="#6B7280" stroke-width="1.3"/>
+<text x="515.0" y="69" text-anchor="middle" font-size="15" font-weight="bold" fill="#1F2937">Raya</text>
+<polyline points="112.0,120.0 225.0,120.0" fill="none" stroke="#1F2937" stroke-width="1.3"/>
+<circle cx="90" cy="92.0" r="10" fill="white" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="90" y1="102.0" x2="90" y2="130.0" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="74" y1="112.0" x2="106" y2="112.0" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="90" y1="130.0" x2="77" y2="150.0" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="90" y1="130.0" x2="103" y2="150.0" stroke="#1F2937" stroke-width="1.6"/>
+<text x="90" y="170.0" text-anchor="middle" font-size="14" fill="#1F2937">Usuario</text>
+<text x="90" y="187.0" text-anchor="middle" font-size="14" fill="#1F2937">(cualquier rol)</text>
+<polyline points="112.0,292.2 225.0,251.2" fill="none" stroke="#1F2937" stroke-width="1.3"/>
+<polyline points="112.0,292.2 225.0,333.2" fill="none" stroke="#1F2937" stroke-width="1.3"/>
+<circle cx="90" cy="264.20000000000005" r="10" fill="white" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="90" y1="274.20000000000005" x2="90" y2="302.20000000000005" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="74" y1="284.20000000000005" x2="106" y2="284.20000000000005" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="90" y1="302.20000000000005" x2="77" y2="322.20000000000005" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="90" y1="302.20000000000005" x2="103" y2="322.20000000000005" stroke="#1F2937" stroke-width="1.6"/>
+<text x="90" y="342.20000000000005" text-anchor="middle" font-size="14" fill="#1F2937">Proveedor</text>
+<text x="90" y="359.20000000000005" text-anchor="middle" font-size="14" fill="#1F2937">(soporte Raya)</text>
+<polyline points="112.0,427.2 225.0,333.2" fill="none" stroke="#1F2937" stroke-width="1.3"/>
+<circle cx="90" cy="399.20000000000005" r="10" fill="white" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="90" y1="409.20000000000005" x2="90" y2="437.20000000000005" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="74" y1="419.20000000000005" x2="106" y2="419.20000000000005" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="90" y1="437.20000000000005" x2="77" y2="457.20000000000005" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="90" y1="437.20000000000005" x2="103" y2="457.20000000000005" stroke="#1F2937" stroke-width="1.6"/>
+<text x="90" y="477.20000000000005" text-anchor="middle" font-size="14" fill="#1F2937">Director(a)</text>
+<polyline points="112.0,669.4 225.0,464.4" fill="none" stroke="#1F2937" stroke-width="1.3"/>
+<polyline points="112.0,669.4 225.0,546.4" fill="none" stroke="#1F2937" stroke-width="1.3"/>
+<polyline points="112.0,669.4 225.0,628.4" fill="none" stroke="#1F2937" stroke-width="1.3"/>
+<polyline points="112.0,669.4 225.0,710.4" fill="none" stroke="#1F2937" stroke-width="1.3"/>
+<polyline points="112.0,669.4 225.0,792.4" fill="none" stroke="#1F2937" stroke-width="1.3"/>
+<polyline points="112.0,669.4 225.0,874.4" fill="none" stroke="#1F2937" stroke-width="1.3"/>
+<circle cx="90" cy="641.4" r="10" fill="white" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="90" y1="651.4" x2="90" y2="679.4" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="74" y1="661.4" x2="106" y2="661.4" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="90" y1="679.4" x2="77" y2="699.4" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="90" y1="679.4" x2="103" y2="699.4" stroke="#1F2937" stroke-width="1.6"/>
+<text x="90" y="719.4" text-anchor="middle" font-size="14" fill="#1F2937">Recursos</text>
+<text x="90" y="736.4" text-anchor="middle" font-size="14" fill="#1F2937">Humanos</text>
+<polyline points="112.0,1046.6 225.0,1005.6" fill="none" stroke="#1F2937" stroke-width="1.3"/>
+<polyline points="112.0,1046.6 225.0,1087.6" fill="none" stroke="#1F2937" stroke-width="1.3"/>
+<circle cx="90" cy="1018.5999999999999" r="10" fill="white" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="90" y1="1028.6" x2="90" y2="1056.6" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="74" y1="1038.6" x2="106" y2="1038.6" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="90" y1="1056.6" x2="77" y2="1076.6" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="90" y1="1056.6" x2="103" y2="1076.6" stroke="#1F2937" stroke-width="1.6"/>
+<text x="90" y="1096.6" text-anchor="middle" font-size="14" fill="#1F2937">Supervisor(a)</text>
+<polyline points="805.0,628.4 943.0,628.4" fill="none" stroke="#1F2937" stroke-width="1.3"/>
+<circle cx="965.0" cy="600.4000000000001" r="10" fill="white" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="965.0" y1="610.4000000000001" x2="965.0" y2="638.4000000000001" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="949.0" y1="620.4000000000001" x2="981.0" y2="620.4000000000001" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="965.0" y1="638.4000000000001" x2="952.0" y2="658.4000000000001" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="965.0" y1="638.4000000000001" x2="978.0" y2="658.4000000000001" stroke="#1F2937" stroke-width="1.6"/>
+<text x="965.0" y="678.4000000000001" text-anchor="middle" font-size="14" fill="#1F2937">Empleado</text>
+<line x1="575.0" y1="120.0" x2="455.0" y2="120.0" stroke="#1F2937" stroke-width="1.3" stroke-dasharray="7,5" marker-end="url(#punta)"/>
+<text x="515.0" y="113.0" text-anchor="middle" font-size="12" fill="#1F2937">«extend»</text>
+<line x1="605.7" y1="182.3" x2="424.3" y2="139.7" stroke="#1F2937" stroke-width="1.3" stroke-dasharray="7,5" marker-end="url(#punta)"/>
+<text x="515.0" y="154.0" text-anchor="middle" font-size="12" fill="#1F2937">«extend»</text>
+<line x1="424.3" y1="608.7" x2="605.7" y2="566.1" stroke="#1F2937" stroke-width="1.3" stroke-dasharray="7,5" marker-end="url(#punta)"/>
+<text x="515.0" y="580.4" text-anchor="middle" font-size="12" fill="#1F2937">«include»</text>
+<line x1="455.0" y1="628.4" x2="575.0" y2="628.4" stroke="#1F2937" stroke-width="1.3" stroke-dasharray="7,5" marker-end="url(#punta)"/>
+<text x="515.0" y="621.4" text-anchor="middle" font-size="12" fill="#1F2937">«include»</text>
+<line x1="424.3" y1="648.1" x2="605.7" y2="690.7" stroke="#1F2937" stroke-width="1.3" stroke-dasharray="7,5" marker-end="url(#punta)"/>
+<text x="515.0" y="662.4" text-anchor="middle" font-size="12" fill="#1F2937">«include»</text>
+<line x1="455.0" y1="710.4" x2="575.0" y2="710.4" stroke="#1F2937" stroke-width="1.3" stroke-dasharray="7,5" marker-end="url(#punta)"/>
+<text x="515.0" y="703.4" text-anchor="middle" font-size="12" fill="#1F2937">«include»</text>
+<line x1="455.0" y1="1087.6" x2="575.0" y2="1087.6" stroke="#1F2937" stroke-width="1.3" stroke-dasharray="7,5" marker-end="url(#punta)"/>
+<text x="515.0" y="1080.6" text-anchor="middle" font-size="12" fill="#1F2937">«include»</text>
+<polygon points="565.0,822.5 803.0,822.5 815.0,834.5 815.0,893.5 565.0,893.5" fill="#FFFBEA" stroke="#6B7280" stroke-width="1.2"/>
+<polyline points="803.0,822.5 803.0,834.5 815.0,834.5" fill="none" stroke="#6B7280" stroke-width="1.2"/>
+<text x="575.0" y="844.5" font-size="12.5" fill="#1F2937">CU-08 · Art. 101 LFT: el trabajador ELIGE</text>
+<text x="575.0" y="861.5" font-size="12.5" fill="#1F2937">banco o efectivo en el formato FP-01 que</text>
+<text x="575.0" y="878.5" font-size="12.5" fill="#1F2937">firma al contratarse; RH solo lo registra.</text>
+<ellipse cx="340" cy="120" rx="115.0" ry="29.0" fill="white" stroke="#1F2937" stroke-width="1.5"/>
+<text x="340" y="125.0" text-anchor="middle" font-size="14" fill="#1F2937">CU-02 Iniciar sesión</text>
+<ellipse cx="340" cy="251.20000000000002" rx="115.0" ry="29.0" fill="white" stroke="#1F2937" stroke-width="1.5"/>
+<text x="340" y="247.70000000000002" text-anchor="middle" font-size="14" fill="#1F2937">CU-01 Registrar empresa</text>
+<text x="340" y="264.70000000000005" text-anchor="middle" font-size="14" fill="#1F2937">y su CSD</text>
+<ellipse cx="340" cy="333.20000000000005" rx="115.0" ry="29.0" fill="white" stroke="#1F2937" stroke-width="1.5"/>
+<text x="340" y="329.70000000000005" text-anchor="middle" font-size="14" fill="#1F2937">CU-17 Administrar</text>
+<text x="340" y="346.70000000000005" text-anchor="middle" font-size="14" fill="#1F2937">usuarios y roles</text>
+<ellipse cx="340" cy="464.40000000000003" rx="115.0" ry="29.0" fill="white" stroke="#1F2937" stroke-width="1.5"/>
+<text x="340" y="460.90000000000003" text-anchor="middle" font-size="14" fill="#1F2937">CU-22 Áreas, puestos</text>
+<text x="340" y="477.90000000000003" text-anchor="middle" font-size="14" fill="#1F2937">y turnos</text>
+<ellipse cx="340" cy="546.4000000000001" rx="115.0" ry="29.0" fill="white" stroke="#1F2937" stroke-width="1.5"/>
+<text x="340" y="542.9000000000001" text-anchor="middle" font-size="14" fill="#1F2937">CU-04 Consultar</text>
+<text x="340" y="559.9000000000001" text-anchor="middle" font-size="14" fill="#1F2937">empleados</text>
+<ellipse cx="340" cy="628.4000000000001" rx="115.0" ry="29.0" fill="white" stroke="#1F2937" stroke-width="1.5"/>
+<text x="340" y="624.9000000000001" text-anchor="middle" font-size="14" fill="#1F2937">CU-03 Dar de alta</text>
+<text x="340" y="641.9000000000001" text-anchor="middle" font-size="14" fill="#1F2937">empleado</text>
+<ellipse cx="340" cy="710.4" rx="115.0" ry="29.0" fill="white" stroke="#1F2937" stroke-width="1.5"/>
+<text x="340" y="706.9" text-anchor="middle" font-size="14" fill="#1F2937">CU-05 Cambiar datos</text>
+<text x="340" y="723.9" text-anchor="middle" font-size="14" fill="#1F2937">o salario</text>
+<ellipse cx="340" cy="792.4" rx="115.0" ry="29.0" fill="white" stroke="#1F2937" stroke-width="1.5"/>
+<text x="340" y="788.9" text-anchor="middle" font-size="14" fill="#1F2937">CU-06 Dar de baja</text>
+<text x="340" y="805.9" text-anchor="middle" font-size="14" fill="#1F2937">empleado</text>
+<ellipse cx="340" cy="874.4" rx="115.0" ry="29.0" fill="white" stroke="#1F2937" stroke-width="1.5"/>
+<text x="340" y="870.9" text-anchor="middle" font-size="14" fill="#1F2937">CU-10 Aprobar o</text>
+<text x="340" y="887.9" text-anchor="middle" font-size="14" fill="#1F2937">rechazar incidencia</text>
+<ellipse cx="340" cy="1005.6" rx="115.0" ry="29.0" fill="white" stroke="#1F2937" stroke-width="1.5"/>
+<text x="340" y="1002.1" text-anchor="middle" font-size="14" fill="#1F2937">CU-09 Capturar</text>
+<text x="340" y="1019.1" text-anchor="middle" font-size="14" fill="#1F2937">incidencia</text>
+<ellipse cx="340" cy="1087.6" rx="115.0" ry="29.0" fill="white" stroke="#1F2937" stroke-width="1.5"/>
+<text x="340" y="1084.1" text-anchor="middle" font-size="14" fill="#1F2937">CU-21 Importar checador</text>
+<text x="340" y="1101.1" text-anchor="middle" font-size="14" fill="#1F2937">(escáner QR + Excel)</text>
+<ellipse cx="690" cy="120" rx="115.0" ry="29.0" fill="white" stroke="#1F2937" stroke-width="1.5"/>
+<text x="690" y="116.5" text-anchor="middle" font-size="14" fill="#1F2937">CU-02b Cambiar</text>
+<text x="690" y="133.5" text-anchor="middle" font-size="14" fill="#1F2937">contraseña</text>
+<ellipse cx="690" cy="202" rx="115.0" ry="29.0" fill="white" stroke="#1F2937" stroke-width="1.5"/>
+<text x="690" y="198.5" text-anchor="middle" font-size="14" fill="#1F2937">CU-20 Recuperar contraseña</text>
+<text x="690" y="215.5" text-anchor="middle" font-size="14" fill="#1F2937">con código</text>
+<ellipse cx="690" cy="546.4000000000001" rx="115.0" ry="29.0" fill="white" stroke="#1F2937" stroke-width="1.5"/>
+<text x="690" y="542.9000000000001" text-anchor="middle" font-size="14" fill="#1F2937">CU-07 Registrar</text>
+<text x="690" y="559.9000000000001" text-anchor="middle" font-size="14" fill="#1F2937">contrato</text>
+<ellipse cx="690" cy="628.4000000000001" rx="115.0" ry="29.0" fill="white" stroke="#1F2937" stroke-width="1.5"/>
+<text x="690" y="624.9000000000001" text-anchor="middle" font-size="14" fill="#1F2937">CU-08 Registrar</text>
+<text x="690" y="641.9000000000001" text-anchor="middle" font-size="14" fill="#1F2937">forma de pago</text>
+<ellipse cx="690" cy="710.4" rx="115.0" ry="29.0" fill="white" stroke="#1F2937" stroke-width="1.5"/>
+<text x="690" y="706.9" text-anchor="middle" font-size="14" fill="#1F2937">Validar RFC, CURP,</text>
+<text x="690" y="723.9" text-anchor="middle" font-size="14" fill="#1F2937">NSS y CLABE</text>
+<ellipse cx="690" cy="1087.6" rx="115.0" ry="29.0" fill="white" stroke="#1F2937" stroke-width="1.5"/>
+<text x="690" y="1084.1" text-anchor="middle" font-size="14" fill="#1F2937">Proponer faltas, retardos</text>
+<text x="690" y="1101.1" text-anchor="middle" font-size="14" fill="#1F2937">y horas extra</text>
+<text x="30" y="1202.6" font-size="12.5" fill="#6B7280">Todos los roles heredan de «Usuario»: cada uno ve solo las opciones que su rol permite (tabla rol_permiso).</text>
+</svg>

@@ -1,141 +1,185 @@
 ---
-title: "Entrevista de requerimientos · Sistema de nómina"
-subtitle: "Para contestar rápido: marca una opción o escribe «OK» si aceptas la propuesta"
-author: "Preparó: Claude (analista) · Contesta: Leonardo Aguayo Lemus (ejecutivo de la empresa)"
-date: "21 de octubre de 2026 · versión 1.0"
+title: "Entrevista de levantamiento de requerimientos"
+subtitle: "Proyecto Raya · Sistema de nómina para Molinos y Hornos Teocintle, S.A. de C.V."
+author: "Entrevistador: Claude Opus 5.5 (Anthropic), analista de Raya Software · Entrevistado: Leonardo Aguayo Lemus, Director General del cliente"
+date: "Aplicada el 21 de octubre de 2026 · Documento RS-NOM-00 · versión 2.0 (cerrada)"
+toc: true
 ---
 
-# Cómo contestar
+# 1. Ficha del instrumento
 
-- Cada pregunta trae **opciones** y una **propuesta** (la que usaré si no dices otra cosa).
-- Para ir rápido basta con escribir el número y **OK**, o el número y tu respuesta:
-  `3 OK · 7 quincenal · 12 no, también PTU`.
-- Las palabras de contabilidad vienen explicadas en *cursiva* la primera vez que salen.
-- Tú actúas como **director(a) general de la empresa cliente**; yo como el analista del
-  proveedor del software. Lo que no sepas, déjalo en blanco: se queda la propuesta.
+| Concepto | Detalle |
+|---|---|
+| Tipo de instrumento | Entrevista estructurada con propuesta por pregunta (*cuestionario de respuesta guiada*) |
+| Objetivo | Definir el alcance funcional del sistema de nómina y las políticas laborales del cliente |
+| Proveedor | Raya Software (equipo de análisis) |
+| Cliente | Molinos y Hornos Teocintle, S.A. de C.V. (nombre comercial: Teocintle Panadería) |
+| Entrevistador | Claude Opus 5.5 (Anthropic), analista de sistemas |
+| Entrevistado | Leonardo Aguayo Lemus, Director General |
+| Fecha de aplicación | 21 de octubre de 2026 |
+| Modalidad | Cuestionario entregado por escrito y respondido por el cliente; las preguntas sin observación se consideran aceptadas en los términos propuestos |
+| Número de reactivos | 58, en once bloques temáticos (A a K) |
+| Estado | **Cerrada.** Con este documento concluye la toma de requerimientos; los cambios posteriores siguen el procedimiento de control de cambios (sección 5) |
 
-# A. Identidad: quién vende y quién compra
+**Método de registro.** Para cada reactivo se presentó una propuesta del analista basada en
+la legislación vigente y en la práctica del sector. La columna *Respuesta del cliente*
+transcribe la respuesta; cuando el cliente no hizo observación, se anota "Conforme". La
+columna *Resolución* indica cómo queda el requerimiento y dónde se documenta.
 
-Como no hay empresa real, propongo **dos marcas inventadas** (ninguna existe; los RFC serán
-ficticios pero con formato válido):
+# 2. Resumen ejecutivo
 
-| # | Pregunta | Propuesta |
-|---|---|---|
-| 1 | **El producto (lo que vendemos).** ¿Te gusta el nombre? | **Raya** · *sistema de nómina*. Viene de la "lista de raya", el papel donde las haciendas y talleres anotaban lo que se le pagaba a cada trabajador: la nómina antes de las computadoras. Lema: *"Lo justo, a tiempo."* |
-| 2 | **La empresa cliente (donde eres ejecutivo).** ¿Giro y nombre? | **Molinos y Hornos Teocintle, S.A. de C.V.**, nombre comercial **Teocintle Panadería**. Panificadora fundada en 2015 en Puebla, con planta de producción y 3 sucursales. Se eligió el giro porque obliga a resolver casi todos los casos de nómina: turnos de noche (panaderos), domingos y días festivos trabajados, choferes de reparto (riesgo de trabajo), vendedores con comisión y personal administrativo. |
-| 3 | ¿Cuántos empleados simulamos? | ☐ 15 ☐ **40** ☐ 120 |
-| 4 | ¿En qué estado está la empresa? (cambia el *impuesto sobre nómina* estatal y la zona de salario mínimo) | ☐ **Puebla** (ISN 3 %) ☐ CDMX (ISN 4 %) ☐ Edo. Méx. ☐ Frontera norte (salario mínimo más alto) |
+1. **Alcance confirmado.** Sistema de escritorio para el ciclo completo de nómina: alta de
+   personal, incidencias, cálculo con apego a la ley 2026, autorización, dispersión bancaria,
+   timbrado de CFDI 4.0 con complemento de nómina 1.2 (con proveedor de certificación
+   simulado) y entrega del recibo.
+2. **Cambios respecto de la propuesta original** (seis):
+   - La empresa **sí cuenta con sindicato**: se incorpora la cuota sindical para el personal
+     sindicalizado.
+   - El registro de asistencia se hará con **un escáner de códigos QR que alimenta una hoja de
+     Excel**; el sistema debe importar ese archivo.
+   - La **forma de pago** la registra Recursos Humanos al contratar, a partir del formato que
+     firma el trabajador; no se envía correo para elegirla.
+   - Los correos podrán enviarse por un **servidor de correo real**, indicando siempre si el
+     envío es real o de prueba.
+   - Se agrega la **recuperación de contraseña por código enviado al correo**.
+   - La documentación se presenta con **estilo ejecutivo**, diagramas numerados y un
+     **documento maestro** con índice general.
+3. **Prioridad del cliente.** Contar cuanto antes con la documentación y el modelo de la base
+   de datos; el rigor formal debe servir a la comprensión del proceso.
 
-> *Impuesto sobre nómina (ISN):* lo cobra cada estado al patrón (no al trabajador) por pagar sueldos. Es un porcentaje del total de la nómina.
+# 3. Registro de respuestas
 
-# B. Contratación y empleados
+## A. Identidad del proveedor y del cliente
 
-| # | Pregunta | Opciones | Propuesta |
+| # | Reactivo | Propuesta presentada | Respuesta del cliente | Resolución |
+|---|---|---|---|---|
+| 1 | Nombre del producto | **Raya**, por la "lista de raya" histórica; lema *"Lo justo, a tiempo"* | Sí | Aceptado. Identidad en RS-NOM-02 |
+| 2 | Empresa cliente | Molinos y Hornos Teocintle, S.A. de C.V.; panificadora de Puebla con planta y tres sucursales | Está bien | Aceptado |
+| 3 | Plantilla a simular | 40 trabajadores | 40, sin inconveniente; si el cómputo lo exige, 20 | Se conservan **40**: el cálculo completo toma menos de un segundo |
+| 4 | Entidad federativa | Puebla (impuesto sobre nómina de 3 %) | Conforme | Aceptado (RN-32) |
+
+## B. Contratación y personal
+
+| # | Reactivo | Propuesta presentada | Respuesta del cliente | Resolución |
+|---|---|---|---|---|
+| 5 | Tipos de contrato | Las cuatro duraciones del art. 35 LFT (obra, tiempo determinado, temporada, indeterminado) y las modalidades de prueba y capacitación inicial | Conforme | Aceptado (RF-EMPL-06, RN-01 a RN-03) |
+| 6 | Sindicato | No | **Sí hay sindicato.** Si la complejidad aumenta mucho, puede omitirse | Se incorpora: contrato marcado como sindicalizado y **cuota sindical** (art. 110-VI LFT) solo a ese personal (RF-PRE-04) |
+| 7 | Periodicidad de pago | Mixta: semanal para producción y reparto, quincenal para administración | Conforme | Aceptado |
+| 8 | Turnos | Diurno, nocturno y mixto | Conforme | Aceptado (art. 61 LFT) |
+| 9 | Registro de asistencia | Reloj checador que exporta un archivo y confirmación del supervisor | **Hoja de Excel alimentada por un escáner de códigos QR**; verificar compatibilidad de formatos | Se incorpora: gafetes con código QR, importación de **.xlsx y .csv**, armado de jornadas (incluye turnos nocturnos) y propuesta automática de incidencias (RF-INC-01, RF-INC-02, RF-INC-06) |
+| 10 | Alta de empleados | Recursos Humanos captura; datos mínimos obligatorios | Conforme | Aceptado (RF-EMPL-01) |
+| 11 | Expediente digital | Archivos fuera de la base, con referencia y huella SHA-256 | Conforme | Aceptado (RNF-08) |
+
+## C. Prestaciones
+
+| # | Prestación | Propuesta presentada | Respuesta del cliente | Resolución |
+|---|---|---|---|---|
+| 12 | Aguinaldo | 20 días (ley: 15) | Conforme | Aceptado |
+| 13 | Vacaciones | Las de ley | Conforme | Aceptado (art. 76 LFT) |
+| 14 | Prima vacacional | 30 % (ley: 25 %) | Conforme | Aceptado |
+| 15 | Prima dominical | La de ley, 25 % | Conforme | Aceptado |
+| 16 | Descanso obligatorio trabajado | Salario doble adicional | Conforme | Aceptado |
+| 17 | Horas extra | Dobles hasta 9 h semanales (2026); excedente triple | Conforme | Aceptado (RN-14) |
+| 18 | Participación de utilidades (PTU) | Incluir el cálculo | Conforme | Aceptado (RF-CAL-12) |
+| 19 | Vales de despensa | $1,200 mensuales | Conforme | Aceptado |
+| 20 | Fondo de ahorro | 5 % del trabajador y 5 % de la empresa | Conforme | Aceptado |
+| 21 | Premios de puntualidad y asistencia | 10 % cada uno | Conforme | Aceptado |
+| 22 | Seguro de gastos médicos mayores | Solo gerencias | Conforme | Aceptado como prestación por puesto |
+| 23 | Comisiones | 2 % de las ventas de mostrador | Conforme | Aceptado |
+
+## D. Incidencias
+
+| # | Reactivo | Propuesta presentada | Respuesta del cliente | Resolución |
+|---|---|---|---|---|
+| 24 | Incidencias reportables | Faltas, retardos, horas extra, incapacidades, permisos, vacaciones, domingos y festivos trabajados, daños | Conforme | Aceptado (RF-INC-03) |
+| 25 | Retardos | Tres retardos equivalen a una falta y anulan el premio de puntualidad | Conforme | Aceptado |
+| 26 | Autorización | El supervisor captura y Recursos Humanos aprueba | Conforme | Aceptado (separación de funciones) |
+| 27 | Cobro de daños | Solo con conformidad firmada y dentro del 30 % del excedente del salario mínimo | Conforme | Aceptado (art. 110-I LFT) |
+
+## E. Descuentos
+
+| # | Reactivo | Propuesta presentada | Respuesta del cliente | Resolución |
+|---|---|---|---|---|
+| 28 | Descuentos aplicables | ISR, IMSS, INFONAVIT, FONACOT, préstamos, pensión alimenticia, fondo de ahorro | Conforme; se agrega la cuota sindical (reactivo 6) | Aceptado (RN-15) |
+| 29 | Préstamos de la empresa | Sin interés, hasta un mes de salario | Conforme | Aceptado |
+| 30 | Insuficiencia del neto | Nunca neto negativo; se difieren los descuentos, nunca la pensión alimenticia | Conforme | Aceptado (RN-16) |
+
+## F. Forma de pago
+
+| # | Reactivo | Propuesta presentada | Respuesta del cliente | Resolución |
+|---|---|---|---|---|
+| 31 | Medio de pago | Transferencia al banco que elija el trabajador, o efectivo/cheque | Conforme | Aceptado (art. 101 LFT) |
+| 32 | Elección del trabajador | Correo con formulario de elección | **No se envía correo.** El trabajador entrega su cuenta al contratarse y Recursos Humanos la registra; para cambiarla acude a Nóminas o entrega un formato nuevo | Modificado: la cuenta se captura en el alta con la evidencia del formato firmado (RF-PAG-01) |
+| 33 | Dispersión bancaria | Un archivo por banco | Conforme | Aceptado (RF-AUT-03) |
+
+## G. Recibo y timbrado
+
+| # | Reactivo | Propuesta presentada | Respuesta del cliente | Resolución |
+|---|---|---|---|---|
+| 34 | Timbrado | Proveedor de certificación simulado con llave de pruebas | Conforme | Aceptado (RF-CFD-04) |
+| 35 | Certificado de sello digital | Certificados de prueba con el formato del SAT | Conforme | Aceptado |
+| 36 | Entrega al trabajador | Correo con PDF y XML | Conforme | Aceptado (RF-REC-02) |
+| 37 | Envío de correos | Solo a un buzón de pruebas local | **Permitir conectar un correo real**, indicando si el envío es real o de prueba | Se incorpora el modo REAL por servidor SMTP configurable; cada correo y cada registro indican su modo (RF-REC-05) |
+| 38 | Cancelación de recibos | Simulada, con motivo del catálogo del SAT | Conforme | Aceptado (RF-CFD-06) |
+
+## H. Finanzas y fuentes de datos
+
+| # | Reactivo | Propuesta presentada | Respuesta del cliente | Resolución |
+|---|---|---|---|---|
+| 39 | Origen de los datos | Excel de Recursos Humanos y reloj checador | Conforme | Aceptado (RF-EMPL-08) |
+| 40 | Información para Finanzas | Costo total por periodo y centro de costo, exportable a Excel | Conforme | Aceptado (RF-REP-01, RF-REP-04) |
+| 41 | Pólizas contables | Fuera del alcance | Conforme | Fuera del alcance de la versión 1.0 |
+| 42 | Finiquito, liquidación y cálculo anual | Finiquito y liquidación | Conforme | Aceptado (RF-CAL-11) |
+
+## I. Usuarios y permisos
+
+| # | Rol | Facultades propuestas | Respuesta del cliente | Resolución |
+|---|---|---|---|---|
+| 43 | Proveedor | Registrar la empresa al instalar (el sistema inicia vacío) | Conforme | Aceptado (RF-EMP-01) |
+| 44 | Dirección General | Consulta total; autoriza cada nómina | Conforme | Aceptado |
+| 45 | Recursos Humanos | Empleados, contratos, prestaciones; aprobación de incidencias | Conforme | Aceptado |
+| 46 | Nóminas | Cálculo, timbrado y entrega; sin facultad para cambiar salarios | Conforme | Aceptado |
+| 47 | Supervisor | Incidencias de su área únicamente | Conforme | Aceptado |
+| 48 | Finanzas | Reportes de costo, solo lectura | Conforme | Aceptado |
+| 49 | Empleado | Consulta de sus recibos | Conforme | Aceptado |
+| 50 | Contraseñas | Hash Argon2id; bloqueo tras cinco intentos | Conforme; **agregar recuperación por correo con código**; para la demostración, un archivo con las contraseñas de prueba | Se incorpora la recuperación con código de seis dígitos de un solo uso (RF-USR-06) y el anexo de contraseñas de prueba |
+
+## J. Interfaz, entregables y método
+
+| # | Reactivo | Propuesta presentada | Respuesta del cliente | Resolución |
+|---|---|---|---|---|
+| 51 | Referencia de diseño | SAP Fiori | Conforme | Aceptado (RNF-07) |
+| 52 | Tipo de aplicación | Escritorio (Python y CustomTkinter) | Conforme; **compilar a ejecutable e instalador, con ícono propio** | Se entrega ejecutable e instalador para Windows (RNF-12) |
+| 53 | CRUD obligatorio | Empleados | Conforme | Aceptado |
+| 54 | Metodología | Híbrida: requerimientos en cascada y construcción en iteraciones semanales | Conforme | Aceptado |
+| 55 | Repositorio | GitHub privado, publicado al final | Conforme | Aceptado |
+
+## K. Preguntas abiertas
+
+| # | Reactivo | Respuesta del cliente | Resolución |
 |---|---|---|---|
-| 5 | ¿Qué tipos de contrato usa la empresa? La ley (art. 35 LFT) reconoce **4 duraciones**: obra determinada, tiempo determinado, por temporada y tiempo indeterminado, y **2 modalidades** que se les pueden sumar: a prueba (máx. 30 días, o 180 para gerentes) y capacitación inicial (máx. 3 meses, o 6). El SAT además pide catalogar el contrato con su propia lista de 10 claves. | Marca los que apliquen | **Todos**: indeterminado para planta, temporada para los picos de venta (pan de muerto en octubre-noviembre y roscas en enero), prueba y capacitación para nuevos ingresos |
-| 6 | ¿Hay sindicato? | ☐ Sí ☐ **No** | No (más simple; se deja preparado el descuento de cuota sindical) |
-| 7 | ¿Cada cuánto se paga? | ☐ Semanal ☐ Catorcenal ☐ **Quincenal** ☐ Mensual ☐ Mixto | **Mixto**: producción y reparto **semanal**; administración **quincenal** |
-| 8 | Turnos | ☐ Diurno ☐ Nocturno ☐ Mixto | Los tres (los panaderos entran de noche) |
-| 9 | ¿Cómo se registra la asistencia? Desde 2027 la ley **obliga** a registrar electrónicamente la hora de entrada y salida (art. 132-XXXIV, reforma de mayo 2026). | ☐ Reloj checador ☐ App ☐ Supervisor anota ☐ Excel | **Reloj checador** que exporta un archivo, y el **supervisor** confirma incidencias |
-| 10 | ¿Quién da de alta a un empleado nuevo y con qué datos mínimos? | | **RH** captura; el sistema exige RFC, CURP, NSS (*número de seguridad social del IMSS*), nombre, fecha de ingreso, puesto, salario, tipo de contrato y jornada |
-| 11 | ¿Se guardan documentos del expediente? (INE, comprobante de domicilio, contrato firmado, acta de nacimiento) | ☐ **Sí** ☐ No | Sí, como archivos **fuera de la base** (la base guarda solo dónde están y una huella para detectar alteraciones) |
+| 56 | Aspectos del proceso no contemplados | Sin observaciones | — |
+| 57 | Prioridades de entrega | Tener cuanto antes la documentación y las tablas de la base de datos; la documentación debe explicar el proceso para que el modelo se entienda; no se exige rigor formal ortodoxo | La documentación y el modelo de datos pasan al primer lugar del plan |
+| 58 | Formato de entrega | Todo con aspecto profesional, estilo sobrio y lenguaje ejecutivo; la entrevista debe presentarse como instrumento aplicado; autoría del analista con su nombre completo; diagramas numerados; un documento maestro con índice general | Se adopta como norma de documentación (sección 4) |
 
-# C. Prestaciones (lo que el trabajador recibe además del sueldo)
+# 4. Normas de documentación acordadas
 
-Las **de ley** son obligatorias y el sistema las calcula siempre. Las **superiores** son
-las que una "empresa buena" agrega; el sistema debe permitir activarlas por puesto o por
-empleado.
+| Norma | Aplicación |
+|---|---|
+| Estilo | Sobrio y ejecutivo; cada documento abre con su propósito y su resumen |
+| Autoría | "Claude Opus 5.5 (Anthropic)" como analista; el cliente como revisor |
+| Identificación | Cada documento lleva clave (RS-NOM-NN), versión y fecha |
+| Diagramas | Numerados por familia (P proceso, U UML, R relacional, C conceptual, N navegación, W pantallas) y referenciados en el texto |
+| Formatos | Cada documento en Word (editable), PDF; cada diagrama en PNG, SVG y PDF, con su fuente editable |
+| Documento maestro | Un volumen único con índice general que reúne los documentos profesionales por secciones |
+| Separación | Documentos profesionales (para construir y vender) separados de los escolares (para explicar y aprender) |
 
-| # | Prestación | De ley (mínimo) | ¿Teocintle da más? (propuesta) |
-|---|---|---|---|
-| 12 | Aguinaldo | 15 días de salario, antes del 20 de dic. | **20 días** |
-| 13 | Vacaciones | 12 días el 1.er año, +2 por año hasta 20, luego +2 cada 5 años | Las de ley |
-| 14 | *Prima vacacional* (pago extra para que el descanso no salga del bolsillo del trabajador) | 25 % del salario de los días de vacaciones | **30 %** |
-| 15 | Prima dominical | 25 % extra si se trabaja en domingo | Las de ley |
-| 16 | Días festivos trabajados | Salario doble además del día | Las de ley |
-| 17 | Horas extra | Dobles hasta 9 h por semana (2026); las que pasen de eso, triples | Las de ley |
-| 18 | *PTU* (reparto de utilidades: 10 % de la ganancia de la empresa se reparte entre los trabajadores en mayo) | Obligatoria | ☐ **Incluir el cálculo** ☐ Fuera del alcance |
-| 19 | Vales de despensa | No es de ley | **Sí, 1,200 pesos al mes** (el sistema calcula qué parte queda libre de impuestos e IMSS) |
-| 20 | *Fondo de ahorro* (el trabajador y la empresa ahorran la misma cantidad y se entrega cada año) | No es de ley | **Sí, 5 % + 5 %** |
-| 21 | Premio de puntualidad y de asistencia | No es de ley | **Sí, 10 % cada uno** si no hay retardos/faltas en el periodo |
-| 22 | Seguro de gastos médicos mayores | No es de ley | Solo gerentes |
-| 23 | Comisiones de venta | — | Vendedores de sucursal: **2 %** de lo vendido |
+# 5. Control de cambios posteriores
 
-# D. Incidencias (lo que cambia el pago de un periodo)
+A partir de esta fecha, cualquier cambio de alcance se solicita por escrito, se evalúa su
+impacto en requerimientos, base de datos y calendario, y se registra en la bitácora del
+proyecto con su versión. Los ajustes derivados de esta entrevista quedaron incorporados en
+la especificación RS-NOM-01 versión 2.0.
 
-| # | Pregunta | Propuesta |
-|---|---|---|
-| 24 | ¿Qué incidencias reportan los supervisores? | Faltas, retardos, horas extra, incapacidad (*el IMSS paga esos días, no el patrón*), permisos con y sin goce, vacaciones, domingo trabajado, festivo trabajado, **y daños/averías** (se rompió algo) |
-| 25 | ¿Un retardo descuenta? | 3 retardos en el periodo = 1 falta, y se pierde el premio de puntualidad |
-| 26 | ¿Quién aprueba una incidencia antes de que afecte el pago? | El **supervisor** la captura, **RH** la aprueba; nóminas no puede modificarla |
-| 27 | Daños: ¿se le cobra al trabajador? | Solo si firma de acuerdo, en abonos de máximo 30 % del excedente del salario mínimo (art. 110 LFT); si no, solo se registra |
-
-# E. Descuentos
-
-| # | Pregunta | Propuesta |
-|---|---|---|
-| 28 | ¿Qué descuentos maneja? | ISR, IMSS (parte del trabajador), crédito **INFONAVIT** (vivienda), crédito **FONACOT** (préstamo para el consumo), **préstamo personal de la empresa**, **pensión alimenticia** (por orden de juez), caja/fondo de ahorro |
-| 29 | Préstamos de la empresa: ¿con interés? | Sin interés, máximo un mes de sueldo (art. 110 LFT) |
-| 30 | Si los descuentos superan lo que gana en el periodo | El sistema **no permite neto negativo**: avisa y difiere el préstamo, nunca la pensión alimenticia |
-
-# F. Forma de pago
-
-| # | Pregunta | Propuesta |
-|---|---|---|
-| 31 | ¿Cómo se paga? | Transferencia bancaria al banco **que elija el trabajador** (la ley exige su consentimiento: art. 101 LFT), o efectivo/cheque si así lo pide |
-| 32 | ¿Cómo elige el trabajador? | Le llega un **correo** con un formulario: banco, CLABE y aceptación. RH solo lo valida (la CLABE trae un dígito verificador que se comprueba solo) |
-| 33 | ¿El sistema genera el archivo para el banco (*dispersión*)? | **Sí**, un archivo por banco con el formato del banco (simulado) |
-
-# G. Recibo de nómina y timbrado
-
-El recibo con validez fiscal es un **CFDI de nómina**: un archivo XML con un formato que fija
-el SAT, firmado con el **Certificado de Sello Digital (CSD)** de la empresa (archivos `.cer` y
-`.key`). Luego lo "timbra" un **PAC** (*Proveedor Autorizado de Certificación*), que lo
-revisa, le pone un folio único (UUID) y su propio sello. Eso cuesta por recibo.
-
-| # | Pregunta | Propuesta |
-|---|---|---|
-| 34 | Timbrado | Se construye un **PAC simulado** que hace lo mismo que uno real (valida contra el esquema oficial del SAT, pone UUID, fecha y sello) pero con una **llave de pruebas propia**. Todo XML lleva una leyenda de "SIN VALIDEZ FISCAL". |
-| 35 | CSD de la empresa | Se generan `.cer`/`.key` **de prueba** con el mismo formato que los del SAT (RSA 2048, llave cifrada con contraseña) |
-| 36 | ¿Qué recibe el trabajador? | Correo con su **PDF** (diseño de la marca) y su **XML**; el correo ya va redactado |
-| 37 | ¿Envío real de correos? | **No**: se mandan a un buzón de pruebas local que se puede abrir y revisar (nadie real recibe nada) |
-| 38 | ¿Cancelación de recibos? | Sí, simulada, con motivo (catálogo del SAT) |
-
-# H. Finanzas y fuentes de datos
-
-| # | Pregunta | Propuesta |
-|---|---|---|
-| 39 | ¿De dónde salen los datos hoy? | De un **Excel** de RH (empleados) y del reloj checador; el sistema **importa** ese Excel con una plantilla |
-| 40 | ¿Qué necesita Finanzas del sistema? | Costo total por periodo (sueldos + cuotas patronales IMSS + INFONAVIT + ISN), por centro de costos (planta, cada sucursal, administración) y exportación a Excel |
-| 41 | ¿Pólizas contables? | Fuera del alcance (se deja el reporte que las alimentaría) |
-| 42 | Cálculo anual de ISR, finiquitos y liquidaciones | ☐ **Finiquito y liquidación sí** ☐ Anual sí ☐ Ninguno |
-
-# I. Usuarios y permisos
-
-| # | Rol | Puede | ¿Correcto? |
-|---|---|---|---|
-| 43 | **Proveedor (soporte de Raya)** | Registrar la empresa cliente al vender el sistema (la app empieza vacía) | |
-| 44 | **Director(a) general** (tú) | Ver todo, autorizar el pago de cada nómina | |
-| 45 | **Recursos Humanos** | Empleados, contratos, prestaciones, aprobar incidencias | |
-| 46 | **Nóminas** | Calcular, revisar, timbrar y enviar recibos; no puede cambiar salarios | |
-| 47 | **Supervisor** | Capturar incidencias **solo de su área** | |
-| 48 | **Finanzas / Contador** | Reportes de costo, solo lectura | |
-| 49 | **Empleado** | Ver y descargar *sus* recibos, elegir forma de pago | |
-| 50 | Contraseñas | Guardadas como **hash Argon2** (nadie, ni el administrador, puede verlas); bloqueo tras 5 intentos | |
-
-# J. Interfaz y entregables
-
-| # | Pregunta | Opciones | Propuesta |
-|---|---|---|---|
-| 51 | ¿De qué ERP nos inspiramos para el diseño? (*ERP: sistema que maneja todos los procesos de una empresa*) | ☐ **SAP Fiori** ☐ Odoo ☐ Oracle HCM ☐ Workday | **SAP Fiori**: menú lateral, tarjetas, tablas limpias, estados con color |
-| 52 | Aplicación | ☐ **Escritorio (Python + CustomTkinter)** ☐ Web | Escritorio, igual que tus proyectos anteriores |
-| 53 | ¿CRUD obligatorio? (*alta, consulta, cambio y baja*) | | **Empleados** completo, con su interfaz |
-| 54 | Metodología | ☐ Cascada ☐ Scrum ☐ **Híbrida** | **Híbrida**: requerimientos cerrados con esta entrevista (cascada) y construcción en *sprints* de una semana (Scrum), porque las reglas de nómina cambian cada año |
-| 55 | Repositorio | | **GitHub privado**, se sube al final; ramas por fase y *pull requests* listos |
-
-# K. Preguntas abiertas
-
-56. ¿Algo del proceso de nómina de tu empresa (real o imaginada) que no esté aquí?
-57. ¿Hay una fecha de entrega o un avance que el profesor vaya a revisar primero?
-58. ¿El profesor pidió algún formato de documento (portada, índice, normas APA, número de diagramas)?
-59. ¿Ya encontraste la foto del modelo E-R del laboratorio escolar? Mándala y lo ajusto.
+**Conformidad.** El cliente revisó las resoluciones de este documento el 21 de octubre de
+2026 y dio por concluida la toma de requerimientos.

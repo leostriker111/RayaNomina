@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="180" viewBox="0 0 560 180">
+  <!-- Raya · símbolo: un renglón de la "lista de raya": tres trazos de distinta longitud
+       (como los renglones de un recibo) y una marca de verificación que cierra el pago. -->
+  <rect x="10" y="10" width="160" height="160" fill="#1E3A5F"/>
+  <rect x="34" y="50" width="92" height="12" fill="#FFFFFF"/>
+  <rect x="34" y="80" width="70" height="12" fill="#FFFFFF"/>
+  <rect x="34" y="110" width="50" height="12" fill="#FFFFFF"/>
+  <polyline points="96,118 112,134 144,96" fill="none" stroke="#38A169" stroke-width="12" stroke-linecap="square"/>
+  <text x="195" y="112" font-family="Segoe UI, Arial, sans-serif" font-size="84" font-weight="bold" fill="#1E3A5F">raya</text>
+  <text x="199" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="20" letter-spacing="4" fill="#4B5563">lo justo, a tiempo</text>
+</svg>
