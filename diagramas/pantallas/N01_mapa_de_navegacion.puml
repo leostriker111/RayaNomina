@@ -3,33 +3,41 @@
 title N01 · Mapa de navegación: qué pantallas ve cada rol
 hide empty description
 skinparam linetype polyline
-skinparam nodesep 40
+skinparam nodesep 35
 skinparam ranksep 60
 
 state "Acceso\n(correo + contraseña)" as LOGIN
+state "Recuperar contraseña\n(código al correo)" as RECUPERAR
 state "Cambiar contraseña\n(obligatorio la 1.ª vez)" as CAMBIO
-state "Inicio\n(tarjetas con indicadores)" as INICIO
+state "Inicio\n(tarjetas según el rol)" as INICIO
+state "Configuración\n(empresa, CSD, catálogos, usuarios)" as CONFIG
 state "Empleados\n(lista, búsqueda, bajas)" as EMP
-state "Formulario de empleado\n(Datos personales | Puesto y contrato)" as FORM
-state "Forma de pago\n(CLABE + evidencia)" as PAGO
-state "Incidencias\n(lista por estado)" as INC
-state "Capturar incidencia" as CAP
+state "Formulario de empleado\n(personales | contrato | pago)" as FORM
+state "Cambio de forma de pago" as PAGO
+state "Incidencias\n(lista y checador QR)" as INC
+state "Capturar incidencia\no propuestas del checador" as CAP
 state "Nómina\n(periodos, recibos, desglose)" as NOM
+state "Aguinaldo o PTU\n(nómina extraordinaria)" as EXTRA
 state "Contraseña del CSD\n(al timbrar)" as CSD
 state "Reportes\n(costo por área, Excel)" as REP
+state "Mis recibos\n(PDF y XML propios)" as MIOS
 
 [*] --> LOGIN
-LOGIN --> CAMBIO : debe_cambiar_contrasena
+LOGIN --> RECUPERAR : ¿Olvidaste tu contraseña?
+LOGIN --> CAMBIO : debe cambiarla
 LOGIN --> INICIO : acceso correcto
 CAMBIO --> INICIO
-INICIO --> EMP : EMPLEADOS_VER\n(RH, Dirección)
-EMP --> FORM : Nuevo / Editar\n(EMPLEADOS_EDITAR)
-EMP --> PAGO : Forma de pago
-INICIO --> INC : INCIDENCIAS_*\n(Supervisor, RH)
-INC --> CAP : Capturar\n(solo Supervisor)
-INICIO --> NOM : NOMINA_*\n(Nóminas, Dirección)
-NOM --> CSD : Timbrar\n(solo Nóminas)
-INICIO --> REP : REPORTES_VER\n(Finanzas, Dirección)
+INICIO --> CONFIG : Proveedor, Dirección, RH
+INICIO --> EMP : RH, Dirección, Nóminas
+EMP --> FORM : Nuevo / Editar (RH)
+EMP --> PAGO : Forma de pago (RH)
+INICIO --> INC : Supervisor, RH
+INC --> CAP : Capturar / Importar
+INICIO --> NOM : Nóminas, Dirección
+NOM --> EXTRA : Nóminas
+NOM --> CSD : Timbrar (Nóminas)
+INICIO --> REP : Finanzas, Dirección, Nóminas
+INICIO --> MIOS : Empleado
 
 note right of INICIO
   El menú lateral se arma con los permisos del rol:

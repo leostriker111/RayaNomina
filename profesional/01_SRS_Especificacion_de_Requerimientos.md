@@ -247,6 +247,8 @@ Los valores numéricos de 2026 se toman de la tabla de parámetros (RF-EMP-05).
 | RN-23 | Prima dominical exenta hasta 1 UMA por domingo trabajado. | Art. 93-XIV LISR |
 | RN-24 | Previsión social (vales, fondo de ahorro): exenta, pero si la suma de sueldos más previsión social del año excede 7 UMA anuales, la previsión social exenta se limita a 1 UMA anual; el resto es gravado. | Art. 93, penúltimo párrafo LISR |
 | RN-25 | Prima de antigüedad, indemnizaciones y pagos por separación: exentos hasta 90 UMA por año de servicio. | Art. 93-XIII LISR |
+| RN-26 | **[v2]** PTU: el 10 % de la renta gravable se reparte en dos mitades, una por días trabajados y otra por salarios devengados en el ejercicio; tope de tres meses de salario por trabajador; no participan directores ni gerentes generales, ni eventuales con menos de 60 días. Se paga a más tardar en mayo. | Arts. 117, 122, 123, 127 LFT |
+| RN-27 | **[v2]** Pagos extraordinarios (aguinaldo, PTU): ISR por diferencia — ISR del mes con el sueldo ordinario más la parte gravada, menos el ISR del mes sin ella; se timbran como nómina extraordinaria (TipoNomina E, periodicidad 99). | Art. 96 LISR; Guía de llenado del complemento de nómina |
 | RN-30 | SDI = salario diario × factor de integración; factor = 1 + (días de aguinaldo + días de vacaciones × % prima vacacional) / 365. SBC = SDI + variables del bimestre anterior; tope 25 UMA; piso: salario mínimo. No integran: despensa hasta 40 % UMA, premios de puntualidad y asistencia hasta 10 % del SBC cada uno, fondo de ahorro con aportación igual, horas extra dentro de los límites legales. | Arts. 27, 28 LSS |
 | RN-31 | Cuotas IMSS 2026 (sobre SBC salvo indicación): Enfermedad y maternidad cuota fija 20.40 % de la UMA (patrón); excedente de 3 UMA 1.10 % patrón / 0.40 % obrero; prestaciones en dinero 0.70 % / 0.25 %; gastos médicos de pensionados 1.05 % / 0.375 %; invalidez y vida 1.75 % / 0.625 %; guarderías 1 % patrón; riesgo de trabajo = prima de la empresa (patrón); retiro 2 % patrón; cesantía y vejez patrón 3.150 % a 7.513 % según rango de SBC (tabla 2026), obrero 1.125 %; INFONAVIT 5 % patrón. | Arts. 25, 71-73, 106, 107, 147, 168, 211 LSS; transitorios DOF 20-12-2001 y 16-12-2020; art. 29 LINFONAVIT |
 | RN-32 | ISN Puebla: 3 % sobre el total de remuneraciones (costo patronal, no se descuenta al trabajador). | Ley de Hacienda del Estado de Puebla |
@@ -284,16 +286,29 @@ Los valores numéricos de 2026 se toman de la tabla de parámetros (RF-EMP-05).
 
 # 7. Matriz de trazabilidad (resumen)
 
-| Requerimiento | Caso de uso | Tablas | Módulo de código | Prueba |
-|---|---|---|---|---|
-| RF-EMP-01..03 | CU-01 Registrar empresa | empresa, certificado | `configuracion` | test_rfc, test_csd |
-| RF-USR-01..03 | CU-02 Iniciar sesión | usuario, rol, permiso, intento_acceso | `acceso` | test_acceso |
-| RF-EMPL-01..05 | CU-03..06 CRUD empleados | empleado, historial_salario | `empleados` | test_empleados |
-| RF-EMPL-06 | CU-07 Registrar contrato | contrato | `empleados` | test_contrato |
-| RF-PAG-01..03 | CU-08 Elegir forma de pago | cuenta_pago | `pagos` | test_clabe |
-| RF-INC-01..05 | CU-09, CU-10 Incidencias | registro_jornada, incidencia | `incidencias` | test_incidencias |
-| RF-CAL-01..10 | CU-11 Calcular prenómina | periodo, recibo, recibo_concepto | `calculo` | test_isr, test_imss, test_recibo |
-| RF-AUT-01..03 | CU-12 Autorizar, CU-13 Dispersar | periodo, dispersion | `pagos` | test_dispersion |
-| RF-CFD-01..05 | CU-14 Timbrar | cfdi, archivo | `cfdi`, `pac_simulado` | test_cfdi_xsd, test_sello |
-| RF-REC-01..03 | CU-15 Entregar recibo | archivo, correo_enviado | `recibos` | test_pdf, test_correo |
-| RF-REP-01..03 | CU-16 Reportes | (vistas) | `reportes` | test_costo |
+
+| Requerimiento | Caso de uso | Tablas | Módulo de código | Prueba | Estado |
+|---|---|---|---|---|---|
+| RF-EMP-01..04 | CU-01, CU-22 | empresa, certificado_csd, area, puesto, turno, prestacion | `configuracion` | `test_configuracion` | Cumplido |
+| RF-EMP-05 | — | parametro_anual, valor_uma, tarifa_isr, cuota_imss, cuota_cesantia | `bd/04_parametros_2026.sql` | Inspección | Cumplido |
+| RF-USR-01..05 | CU-02, CU-02b | usuario, rol, permiso, rol_permiso, intento_acceso, bitacora_auditoria | `acceso` | `test_acceso`, `test_datos_en_bd` | Cumplido |
+| RF-USR-06 | CU-20 | codigo_recuperacion | `acceso`, `correo` | `test_acceso` | Cumplido |
+| RF-USR-07 | CU-17 | usuario, area_supervisor | `configuracion.Usuarios` | `test_configuracion` | Cumplido |
+| RF-EMPL-01..06 | CU-03..CU-07 | empleado, contrato, historial_salario | `empleados`, `validaciones` | `test_validaciones`, `test_datos_en_bd` | Cumplido |
+| RF-EMPL-07 | — | v_contratos_por_vencer | `reportes.indicadores` | Captura 02 | Cumplido |
+| RF-EMPL-08, 09 | — | archivo, documento | — | — | Versión 1.1 |
+| RF-PAG-01..03 | CU-03, CU-08 | cuenta_pago, banco | `empleados._guardar_cuenta` | `test_validaciones` | Cumplido |
+| RF-PRE-01..04 | — | prestacion, prestacion_puesto, prestacion_empleado | `nomina._armar_trabajador`, `calculo` | `test_calculo`, `test_datos_en_bd` | Cumplido |
+| RF-INC-01, 02, 06 | CU-21 | registro_jornada, archivo | `checador` | `test_checador` | Cumplido |
+| RF-INC-03..05 | CU-09, CU-10 | incidencia, tipo_incidencia | `incidencias`, `calculo` | `test_ciclo_nomina`, `test_calculo` | Cumplido |
+| RF-CAL-01..09 | CU-11 | periodo, recibo, recibo_concepto | `nomina`, `calculo` | `test_calculo`, `test_ciclo_nomina` | Cumplido |
+| RF-CAL-02, 12 (aguinaldo, PTU) | CU-11 | periodo (tipo E), recibo | `nomina._calcular_extraordinaria`, `calculo` | `test_calculo`, `test_ciclo_nomina` | Cumplido |
+| RF-CAL-10, 11 | — | — | — | — | Versión 1.1 |
+| RF-AUT-01..03 | CU-12, CU-13 | periodo, dispersion | `nomina`, `entrega.dispersar` | `test_ciclo_nomina`, `test_permisos` | Cumplido |
+| RF-CFD-01..05 | CU-14 | cfdi, archivo | `cfdi`, `pac_simulado`, `entrega.timbrar` | `test_cfdi`, `test_ciclo_nomina` | Cumplido |
+| RF-CFD-06 | — | cfdi (motivo, sustituto) | — | — | Versión 1.1 (el esquema ya lo soporta) |
+| RF-REC-01..03, 05 | CU-15 | archivo, correo | `recibo_pdf`, `correo`, `almacen` | Demostración | Cumplido |
+| RF-REC-04 | CU-19 | recibo, cfdi | `nomina.mis_recibos` | `test_permisos` | Cumplido |
+| RF-REP-01, 04 | CU-16 | v_costo_periodo | `reportes` | `test_permisos`, captura 08 | Cumplido |
+| RF-REP-02, 03 | — | — | — | — | Versión 1.1 |
+

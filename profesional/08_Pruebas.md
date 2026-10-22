@@ -33,18 +33,18 @@ PostgreSQL no está disponible, se marcan como omitidas en lugar de fallar.
 
 # 3. Resultados
 
-**Última corrida: 66 pruebas, 66 aprobadas, 0 fallidas** (21 de octubre de 2026).
+**Última corrida: 73 pruebas, 73 aprobadas, 0 fallidas** (22 de octubre de 2026).
 
 | Archivo | Pruebas | Qué cubre |
 |---|---|---|
-| `test_calculo.py` | 21 | Vacaciones (art. 76), factor de integración, SBC con piso y tope, ISR mensual y proporcionado, subsidio, horas extra dobles/triples y su exención, cesantía por rango, cuotas IMSS, recibo completo, faltas y premios, salario mínimo sin ISR ni IMSS, neto nunca negativo, INFONAVIT en veces UMA, cuota sindical, redondeo |
+| `test_calculo.py` | 25 | Vacaciones (art. 76), factor de integración, SBC con piso y tope, ISR mensual y proporcionado, subsidio, horas extra dobles/triples y su exención, cesantía por rango, cuotas IMSS, recibo completo, faltas y premios, salario mínimo sin ISR ni IMSS, neto nunca negativo, INFONAVIT en veces UMA, cuota sindical, aguinaldo completo y proporcional, reparto de PTU y su tope, redondeo |
 | `test_validaciones.py` | 5 | Dígito verificador de RFC (con el RFC de pruebas del SAT), CURP, NSS y CLABE |
 | `test_checador.py` | 7 | Código del gafete, turno nocturno, lectura doble, jornada sin salida, formato de reloj, lectura de Excel, propuestas de incidencias |
 | `test_cfdi.py` | 4 | Cadena original, sello y timbre válidos contra XSD, XML alterado detectado, contraseña del CSD |
 | `test_acceso.py` | 5 | Mensaje que no revela correos, bloqueo tras cinco fallos, recuperación con código, código guardado como hash |
 | `test_configuracion.py` | 10 | Validación de empresa, una sola empresa, permisos, tabulador y jornada legales, CSD, contraseña temporal, usuarios |
 | `test_permisos.py` | 5 | El empleado solo ve lo suyo, costos solo para quien corresponde, separación de funciones |
-| `test_ciclo_nomina.py` | 5 | Ciclo semanal completo, rechazo y recálculo, quincena, periodo cerrado inmodificable, horas triples |
+| `test_ciclo_nomina.py` | 8 | Ciclo semanal completo, rechazo y recálculo, abrir la siguiente semana, aguinaldo de punta a punta (40 CFDI tipo E validados), PTU con exclusiones, quincena, periodo cerrado inmodificable, horas triples |
 | `test_datos_en_bd.py` | 4 | Identificadores de prueba válidos, auditoría de altas, bitácora intocable, prestaciones no bajan de la ley |
 
 # 4. Pruebas de demostración y conformidad
@@ -70,8 +70,8 @@ PostgreSQL no está disponible, se marcan como omitidas en lugar de fallar.
 | RF-PRE-01..04 | Cumplido | `test_datos_en_bd`, `test_calculo` (cuota sindical) |
 | RF-INC-01, 03, 04, 06 | Cumplido | `test_checador`, `test_ciclo_nomina`, captura 15 |
 | RF-INC-05 | Cumplido (aviso en el cálculo) | `test_horas_de_mas_se_avisan` |
-| RF-CAL-01, 03..09 | Cumplido | `test_calculo`, `test_ciclo_nomina` |
-| RF-CAL-02 (aguinaldo y PTU en su periodo) | **Pendiente** (versión 1.1) | — |
+| RF-CAL-01, 03..09, 12 | Cumplido | `test_calculo`, `test_ciclo_nomina` |
+| RF-CAL-02 (aguinaldo y PTU en su periodo) | Cumplido | `test_aguinaldo_de_punta_a_punta`, `test_ptu_excluye_a_la_direccion_y_reparte_el_monto` |
 | RF-AUT-01..03 | Cumplido | `test_ciclo_nomina`, demostración |
 | RF-CFD-01..05 | Cumplido | `test_cfdi`, demostración |
 | RF-REC-01..03, 05 | Cumplido | Demostración, `test_acceso` (correo) |

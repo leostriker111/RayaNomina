@@ -22,6 +22,7 @@ object "semana42 : Periodo" as PER {
 object "T0008 : Empleado" as EMPL {
   nombre = "REGINA TORRES"
   puesto = "Maestro panadero"
+  sindicalizado = true
 }
 object "c1 : Contrato" as CON {
   tipo_contrato = "01" (indeterminado)
@@ -32,8 +33,8 @@ object "r : Recibo" as REC {
   dias_pagados = 7
   sdi = 660.18
   total_percepciones = 5,526.32
-  total_deducciones = 1,180.11
-  neto = 4,346.21
+  total_deducciones = 1,222.11
+  neto = 4,304.21
 }
 object "sueldo : ReciboConcepto" as RC1 {
   concepto = SUELDO
@@ -45,7 +46,7 @@ object "isr : ReciboConcepto" as RC2 {
 }
 object "folio3 : Cfdi" as CFDI {
   serie_folio = "NOM-3"
-  uuid = "7f22392a-...-969ddd10d65d"
+  uuid = "faf28ce7-...-ac675fefa3cf"
   estado = TIMBRADO
 }
 
@@ -62,8 +63,9 @@ REC -- CFDI : ampara
 note bottom of REC
   Percepciones: sueldo 4,200 + premios 420 + 420 + vales 276.32
   + fondo de ahorro de la empresa 210 = 5,526.32
-  Deducciones: ISR 641.73 + IMSS 118.38 + fondo de ahorro 420 = 1,180.11
-  Neto: 5,526.32 - 1,180.11 = 4,346.21
+  Deducciones: ISR 641.73 + IMSS 118.38 + fondo de ahorro 420
+  + cuota sindical 42 = 1,222.11
+  Neto: 5,526.32 - 1,222.11 = 4,304.21
   (la base exige neto = percepciones + otros pagos - deducciones).
 end note
 @enduml

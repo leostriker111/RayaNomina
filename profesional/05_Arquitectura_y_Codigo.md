@@ -45,8 +45,8 @@ CustomTkinter, que trabaja contra dos bases PostgreSQL y un almacén de archivos
 
 | Módulo | Líneas | Requerimientos | Pruebas |
 |---|---|---|---|
-| `raya/calculo.py` | 491 | RF-CAL-01..09, RN-04..RN-32 | `test_calculo.py` (21) |
-| `raya/nomina.py` | 309 | RF-CAL-01, RF-AUT-01..02, RF-REC-04, RNF-11 | `test_ciclo_nomina.py`, `test_permisos.py` |
+| `raya/calculo.py` | 577 | RF-CAL-01..09, RF-CAL-12, RN-04..RN-32 | `test_calculo.py` (25) |
+| `raya/nomina.py` | 442 | RF-CAL-01, RF-CAL-02, RF-CAL-12, RF-AUT-01..02, RF-REC-04, RNF-11 | `test_ciclo_nomina.py`, `test_permisos.py` |
 | `raya/entrega.py` | 250 | RF-AUT-03, RF-CFD-01..05, RF-REC-01..03 | `test_ciclo_nomina.py` |
 | `raya/cfdi.py` | 307 | RF-CFD-01..03, RF-EMP-03 | `test_cfdi.py` |
 | `raya/pac_simulado.py` | 92 | RF-CFD-04, RF-CFD-05 | `test_cfdi.py` |

@@ -154,7 +154,16 @@ y la cantidad. Una incapacidad requiere el folio del IMSS.
 
 # 6. Nóminas
 
-## 6.1 Calcular
+## 6.1 Abrir el periodo
+
+Pulse **Siguiente semana** o **Siguiente quincena**: Raya abre el periodo que sigue al último
+(la semana se paga el sábado; la quincena, su último día). Para el aguinaldo o la PTU pulse
+**Aguinaldo o PTU**, elija el tipo, la fecha de pago y, para la PTU, el monto a repartir (el
+10 % de la renta gravable de la empresa). Estas nóminas extraordinarias incluyen a todo el
+personal, semanal y quincenal, y siguen los mismos pasos: calcular, autorizar, dispersar,
+timbrar y cerrar.
+
+## 6.2 Calcular
 
 1. En **Nómina**, elija el periodo abierto y pulse **Calcular** (Figura M13).
 2. Revise los avisos (horas de más, descuentos diferidos) y el desglose de cada recibo: cada
@@ -164,7 +173,7 @@ y la cantidad. Una incapacidad requiere el folio del IMSS.
 
 ![Figura M13 · Periodo calculado y desglose de un recibo](capturas/06_nomina_periodo_y_desglose.png)
 
-## 6.2 Pagar, timbrar y cerrar
+## 6.3 Pagar, timbrar y cerrar
 
 1. Con el periodo **AUTORIZADO**, pulse **Dispersar**: se generan los archivos para cada banco
    y el listado de efectivo.

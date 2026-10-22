@@ -1,6 +1,66 @@
 # Bitácora del proyecto
 
-Registro cronológico de decisiones, hallazgos y problemas. Lo más reciente va arriba.
+Registro cronológico de decisiones, hallazgos y problemas. Los días más recientes van arriba;
+dentro de cada día, en orden de hora. Las horas coinciden con las del historial de git.
+
+## 2026-10-22
+
+**01:13 · Nóminas extraordinarias y apertura de periodos.** Al redactar el plan de pruebas
+salió a la luz que el aguinaldo (requerimiento "Debe") y la apertura de periodos no tenían
+código: los periodos solo existían porque los cargaban los datos de prueba. Se agregó
+`abrir_periodo` y la nómina extraordinaria (aguinaldo y PTU) con CFDI de tipo E y periodicidad
+99. La PTU reparte mitad por días y mitad por salarios, con tope de tres meses y sin directivos
+(art. 127). Una prueba que escribí mal (esperaba aguinaldo proporcional exento) la corrigió el
+código: 4,487.67 rebasa los 30 UMA. **Lección:** también las pruebas se revisan.
+
+**Documentación.** Modelo de datos (RS-NOM-03), casos de uso con flujos alternos (RS-NOM-04),
+arquitectura (RS-NOM-05), patrones y flujos alternos (RS-NOM-06), manual (RS-NOM-07), pruebas
+(RS-NOM-08), diccionario de datos generado desde la base (A1) y los documentos escolares E-01 y
+E-02.
+
+## 2026-10-21 (tarde y noche)
+
+**20:35 · UML completo.** Los casos de uso de PlantUML salían con líneas cruzadas en cualquier
+dirección; se escribió un generador propio con acomodo fijo y una **revisión automática de
+cruces**. Se completaron los 14 tipos de diagrama de UML 2.5, el mapa de navegación y los
+bocetos de pantallas; cada uno se revisó viendo la imagen.
+
+**Diagramas E-R generados desde la base.** Graphviz no garantiza dibujos sin cruces. El
+generador ahora **mide** los cruces sobre la salida real y prueba acomodos hasta encontrar uno
+limpio. Personal no salía limpio porque la tabla `archivo` la usan casi todas las áreas: se
+trató como tabla transversal y se dibuja solo en su diagrama. El panorama se resolvió con
+posiciones fijas de un dibujo plano diseñado a mano.
+
+**Respuestas de la entrevista (cliente).** Seis cambios: sindicato (cuota sindical), checador
+con escáner QR que llena un Excel, forma de pago capturada al contratar (sin correo), correo
+real opcional marcado como real o de prueba, recuperación de contraseña con código, y estilo
+ejecutivo con documento maestro. Con esto se cerró la toma de requerimientos.
+
+**21:10 · Configuración inicial.** La aplicación ya arranca vacía de verdad: el Proveedor
+registra empresa, CSD, catálogos y usuarios desde la pantalla de Configuración.
+
+**21:21 · Ejecutable e instalador.** PyInstaller no debe compilar dentro de la carpeta
+sincronizada (bloqueos de archivos): se compila en `%LOCALAPPDATA%\RayaTaller`. Se agregó
+`Raya.exe --diagnostico` para confirmar, en la máquina instalada, que se conecta a la base y
+encuentra sus archivos. El instalador se probó en modo silencioso y se desinstaló después.
+
+**21:29 · Hallazgo de seguridad.** La pantalla de inicio mostraba el costo total de la nómina
+a cualquier rol, incluidos empleados y supervisores. Se corrigió en la pantalla y en el
+servicio (defensa en profundidad), con pruebas que lo verifican.
+
+## 2026-10-21 (madrugada)
+
+**01:08–01:41 · Base, motor, CFDI y aplicación.** Hallazgos registrados durante la
+construcción:
+
+- El descuento de INFONAVIT en "veces UMA" usaba la UMA mensual en lugar de la diaria; lo
+  detectó la revisión a mano de un recibo semanal con un neto anormalmente bajo (749 pesos,
+  empleado T0023).
+- Una prueba, entrando como superusuario, regresó un periodo CERRADO a ABIERTO; se descubrió en
+  la bitácora de auditoría y se agregó un disparador con la máquina de estados.
+- El XSD de nómina limita la clave interna a 15 caracteres: se abreviaron las claves largas.
+- Las hojas XSLT del SAT incluyen otras hojas que no se pueden descargar; se armó una hoja
+  local con solo las necesarias.
 
 ## 2026-10-21
 

@@ -304,7 +304,7 @@ Referencias a los archivos del almacén en disco (el archivo no vive en la base)
 ### 3.1 `archivo`
 
 Referencia a un archivo del almacén en disco: ruta, tamaño y huella SHA-256 (el archivo NO vive en la base)  
-*Renglones en la base de demostración: 134*
+*Renglones en la base de demostración: 515*
 
 | Columna | Tipo | Llave | Nulo | Por omisión | Descripción |
 |---|---|---|---|---|---|
@@ -714,7 +714,7 @@ Periodos, recibos y sus conceptos, y la dispersión bancaria.
 |---|---|---|
 | `concepto` | Catálogo de conceptos del recibo con su clave del SAT; PATRONAL = costo que no ve el trabajador | 5 |
 | `dispersion` | Archivo de pago para un banco (o listado de efectivo) de un periodo | 7 |
-| `periodo` | Periodo de pago; su estado sigue la máquina de estados del diagrama de estados | 14 |
+| `periodo` | Periodo de pago; su estado sigue la máquina de estados del diagrama de estados | 17 |
 | `recibo` | Entidad asociativa periodo-empleado: lo que se le paga a un trabajador en un periodo | 13 |
 | `recibo_concepto` | N:M recibo-concepto: cada renglón del recibo con su parte gravada, exenta y su fórmula | 6 |
 
@@ -771,13 +771,16 @@ Periodo de pago; su estado sigue la máquina de estados del diagrama de estados
 |---|---|---|---|---|---|
 | `id_periodo` | INTEGER | PK | no |  |  |
 | `id_empresa` | INTEGER | FK | no |  |  |
-| `periodicidad_pago` | CHAR(2) |  | no |  |  |
+| `tipo_nomina` | CHAR(1) |  | no | 'O'::bpchar |  |
+| `clase_extraordinaria` | VARCHAR(10) |  | sí |  |  |
+| `monto_ptu` | NUMERIC(14,2) |  | sí |  | lo que la empresa reparte (10 % de su utilidad) |
+| `periodicidad_pago` | CHAR(2) |  | no |  | 99 = otra |
 | `anio` | SMALLINT | FK | no |  |  |
 | `numero` | SMALLINT |  | no |  |  |
 | `fecha_inicio` | DATE |  | no |  |  |
 | `fecha_fin` | DATE |  | no |  |  |
 | `fecha_pago` | DATE |  | no |  |  |
-| `dias_pago` | NUMERIC(4,1) |  | no |  |  |
+| `dias_pago` | NUMERIC(5,1) |  | no |  |  |
 | `estado` | VARCHAR(16) |  | no | 'ABIERTO' |  |
 | `autorizado_por` | INTEGER |  | sí |  |  |
 | `autorizado_en` | TIMESTAMP |  | sí |  |  |
@@ -788,10 +791,17 @@ Periodo de pago; su estado sigue la máquina de estados del diagrama de estados
 
 - Verificación: `CHECK (fecha_fin >= fecha_inicio)`
 - Verificación: `CHECK (estado IN ('AUTORIZADO', 'PAGADO', 'TIMBRADO', 'CERRADO') = (autorizado_en IS NOT NULL))`
-- Verificación: `CHECK (dias_pago IN (7, 15))`
+- Verificación: `CHECK ((tipo_nomina = 'O') = (clase_extraordinaria IS NULL))`
+- Verificación: `CHECK ((tipo_nomina = 'E') = (periodicidad_pago = '99'))`
+- Verificación: `CHECK ((tipo_nomina = 'E') OR dias_pago IN (7, 15))`
+- Verificación: `CHECK ((clase_extraordinaria = 'PTU') = (monto_ptu IS NOT NULL))`
+- Verificación: `CHECK (clase_extraordinaria IN ('AGUINALDO', 'PTU'))`
+- Verificación: `CHECK (dias_pago > 0)`
 - Verificación: `CHECK (estado IN ('ABIERTO', 'CALCULADO', 'EN_AUTORIZACION', 'RECHAZADO', 'AUTORIZADO', 'PAGADO', 'TIMBRADO', 'CERRADO'))`
+- Verificación: `CHECK (monto_ptu > 0)`
 - Verificación: `CHECK ((numero >= 1) AND (numero <= 53))`
-- Verificación: `CHECK (periodicidad_pago IN ('02', '04'))`
+- Verificación: `CHECK (periodicidad_pago IN ('02', '04', '99'))`
+- Verificación: `CHECK (tipo_nomina IN ('O', 'E'))`
 - Relación «abre»: `FOREIGN KEY (id_empresa) REFERENCES empresa(id_empresa) ON DELETE RESTRICT` (al borrar el padre: RESTRICT)
 - Relación «se calcula con»: `FOREIGN KEY (anio) REFERENCES parametro_anual(anio) ON DELETE RESTRICT` (al borrar el padre: RESTRICT)
 - Único: `UNIQUE (id_empresa, periodicidad_pago, anio, numero)`
@@ -801,7 +811,7 @@ Periodo de pago; su estado sigue la máquina de estados del diagrama de estados
 ### 7.4 `recibo`
 
 Entidad asociativa periodo-empleado: lo que se le paga a un trabajador en un periodo  
-*Renglones en la base de demostración: 75*
+*Renglones en la base de demostración: 40*
 
 | Columna | Tipo | Llave | Nulo | Por omisión | Descripción |
 |---|---|---|---|---|---|
@@ -835,7 +845,7 @@ Entidad asociativa periodo-empleado: lo que se le paga a un trabajador en un per
 ### 7.5 `recibo_concepto`
 
 N:M recibo-concepto: cada renglón del recibo con su parte gravada, exenta y su fórmula  
-*Renglones en la base de demostración: 884*
+*Renglones en la base de demostración: 475*
 
 | Columna | Tipo | Llave | Nulo | Por omisión | Descripción |
 |---|---|---|---|---|---|
@@ -946,7 +956,7 @@ La bitácora de cambios que escriben los disparadores.
 ### 9.1 `bitacora_auditoria`
 
 Quién cambió qué y cuándo en las tablas sensibles; la llenan triggers  
-*Renglones en la base de demostración: 277*
+*Renglones en la base de demostración: 322*
 
 | Columna | Tipo | Llave | Nulo | Por omisión | Descripción |
 |---|---|---|---|---|---|
@@ -1003,7 +1013,7 @@ Código de un solo uso para restablecer la contraseña (solo su hash)
 ### 10.2 `intento_acceso`
 
 Bitácora de cada intento de entrar, bueno o malo  
-*Renglones en la base de demostración: 32*
+*Renglones en la base de demostración: 50*
 
 | Columna | Tipo | Llave | Nulo | Por omisión | Descripción |
 |---|---|---|---|---|---|
