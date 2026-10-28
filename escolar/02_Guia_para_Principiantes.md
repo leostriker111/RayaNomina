@@ -41,8 +41,10 @@ se levantan los muros (código) y al final se revisa todo antes de entregar las 
 
 ## 2.1 Del modelo E-R al relacional
 
-1. **Modelo conceptual (E-R, notación de Chen).** Se dibujan las *cosas* (entidades: empleado,
-   contrato) y cómo se relacionan (rombos: "firma", "cobra"), sin pensar todavía en tablas.
+1. **Modelo conceptual (E-R).** Se dibujan las *cosas* (entidades: empleado, contrato) y cómo
+   se relacionan ("firma", "cobra"), sin pensar todavía en tablas. Raya usa la notación
+   **pata de gallo**, en la que la línea entre dos entidades dice en cada punta cuántas
+   participan: `||` uno, `|o` cero o uno, `<o` cero o muchos (Figuras R1 y R2).
 2. **Modelo relacional.** Cada entidad se vuelve tabla; cada relación 1:N se vuelve una llave
    foránea en el lado "muchos"; cada relación N:M se vuelve una **tabla puente**.
 3. **Modelo físico.** Se escribe en SQL para un gestor concreto (PostgreSQL), con tipos de
@@ -152,7 +154,7 @@ comer.
 | Dejar la demostración como nueva (con dos periodos timbrados) | `herramientas\reconstruir_demo.ps1` |
 | Abrir la aplicación | `correr.bat` |
 | Correr las pruebas | `python -m pytest pruebas -q` |
-| Regenerar los diagramas de datos | `python ..\..\..\Workbench\herramientas\diagramas_desde_bd.py nomina diagramas\datos` |
+| Regenerar los diagramas de datos | `python ..\..\..\Workbench\herramientas\diagramas_desde_bd.py diagramas\datos` |
 | Compilar el instalador | `herramientas\empaquetar.ps1` |
 
 Las contraseñas de prueba están en `CONTRASENAS_DE_PRUEBA.md`.

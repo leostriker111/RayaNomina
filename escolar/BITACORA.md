@@ -3,6 +3,30 @@
 Registro cronológico de decisiones, hallazgos y problemas. Los días más recientes van arriba;
 dentro de cada día, en orden de hora. Las horas coinciden con las del historial de git.
 
+## 2026-10-28
+
+**Explicación y guion de exposición (E-03).** Se volvieron a correr las pruebas con la base
+encendida: 73 de 73. Se escribió el E-03, que explica el sistema en prosa, una sección por
+página, y cierra con el guion de 18 minutos (Figura X01). Para la paginación, `md_word.py`
+aprendió la opción `seccion-por-pagina`.
+
+**Un solo diagrama E-R en lugar de veinte.** Revisión del cliente: los diagramas por área
+(R1–R9 relacionales y C1–C8 de Chen, más el panorama R0) obligaban a armar el modelo en la
+cabeza. Ahora es **una sola imagen** con las 40 tablas de las dos bases en pata de gallo, en
+versión completa (R1, todas las columnas) y simplificada (R2, solo las llaves). Hallazgos al
+medir los acomodos:
+* agrupar las tablas en recuadros por área enredaba el dibujo (90 cruces), porque Graphviz
+  apila los grupos; sin recuadros y con el área como color del encabezado, el dibujo queda
+  ordenado de padres a hijas;
+* las nueve líneas hacia `archivo` duplicaban los cruces, así que ahora `archivo` se dibuja
+  completo una vez y aparece como atajo junto a cada tabla que lo usa;
+* las referencias entre bases no son llaves foráneas: ya no llevan línea, y la columna dice a
+  qué tabla de la otra base apunta.
+
+Resultado: 10 cruces y ninguna línea encima de una tabla. Con 40 tablas y 55 líneas, un
+dibujo sin ningún cruce no apareció en ninguno de los acomodos probados. Los diagramas por
+área pasaron a `Workbench/trashcan/nomina_diagramas_por_area_v1`.
+
 ## 2026-10-22
 
 **01:13 · Nóminas extraordinarias y apertura de periodos.** Al redactar el plan de pruebas
