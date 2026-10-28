@@ -108,7 +108,7 @@ hispanohablante:
 
 | Herramienta | Qué hace |
 |---|---|
-| `diagramas_desde_bd.py` | Dibuja los diagramas E-R y relacionales leyendo la base, y busca el acomodo sin cruces |
+| `diagramas_desde_bd.py` | Dibuja el diagrama E-R de las dos bases (completo y simplificado) leyendo la base viva, y busca el acomodo con menos cruces |
 | `diccionario_de_datos.py` | Genera el diccionario de datos desde la base y los scripts |
 | `casos_de_uso_svg.py` | Dibuja los diagramas de casos de uso con acomodo fijo y revisión de cruces |
 | `md_word.py` | Convierte los documentos de Markdown a Word y PDF con la plantilla corporativa |

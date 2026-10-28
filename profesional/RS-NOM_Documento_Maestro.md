@@ -2,7 +2,7 @@
 title: "Raya · Sistema de nómina"
 subtitle: "Documento maestro del proyecto · requerimientos, proceso, datos, comportamiento, construcción y operación"
 author: "Raya Software · Análisis, diseño y construcción: Claude Opus 5.5 (Anthropic) · Cliente: Molinos y Hornos Teocintle, S.A. de C.V. (Dirección General: Leonardo Aguayo Lemus)"
-date: "22 de octubre de 2026 · Documento RS-NOM-00M · versión 1.0"
+date: "28 de octubre de 2026 · Documento RS-NOM-00M · versión 1.0"
 toc: true
 ---
 
@@ -591,7 +591,7 @@ autoriza y quien autoriza no timbra.
 
 ## Modelo de datos
 
-*21 de octubre de 2026 · Documento RS-NOM-03 · versión 1.0*
+*28 de octubre de 2026 · Documento RS-NOM-03 · versión 1.1*
 
 ### 1. Propósito y alcance
 
@@ -602,7 +602,7 @@ organizados así**. Es la referencia para construir, mantener y auditar la base 
 |---|---|
 | Decisiones de diseño y su justificación | Secciones 2 y 3 |
 | Orden en que se llenan los datos (de lo general a lo particular) | Sección 4 |
-| Diagramas entidad-relación (Chen) y relacionales (pata de gallo), por área | Sección 5 |
+| Diagrama entidad-relación de las dos bases (pata de gallo), completo y simplificado | Sección 5 |
 | Cardinalidades mínimas y máximas, relaciones 1:1 y N:M | Sección 6 |
 | Origen de cada dato: quién lo captura y de dónde sale | Sección 7 |
 | Reglas de integridad que impone la propia base | Sección 8 |
@@ -683,92 +683,63 @@ creación y el orden de captura en una instalación nueva:
 | 8 | Fiscal | CFDI timbrados y correos | Nóminas, PAC | Recibos |
 | — | Auditoría | Bitácora de cambios | Disparadores | Todas |
 
-### 5. Diagramas
+### 5. Diagrama entidad-relación
 
-#### 5.1 Panorama
+El modelo completo cabe en **un solo diagrama** con las 40 tablas de las dos bases y sus 55
+llaves foráneas, en notación **pata de gallo**. Se entrega en dos versiones:
 
-Figura R0 muestra las áreas y cuántas llaves foráneas unen a cada una con las demás. La tabla
-`archivo` la usan casi todas las áreas; para no cruzar líneas, sus relaciones aparecen solo
-en su propio diagrama (R3).
+| Versión | Qué muestra | Para qué sirve |
+|---|---|---|
+| Simplificada (Figura R2) | Por tabla, solo sus llaves: primaria, foráneas y únicas; las demás columnas se resumen como "+ N atributos" | Ver de un vistazo cómo se une todo; es la que se proyecta en una exposición |
+| Completa (Figura R1) | Todas las columnas de todas las tablas, con su tipo de dato y si son obligatorias | Construir, revisar o auditar la base; el detalle de cada columna está en el Anexo A1 |
 
-![Figura R0 · Panorama de la base nomina por área](../diagramas/datos/R0_nomina_panorama.png)
-
-#### 5.2 Cómo leer los diagramas
+#### 5.1 Cómo leer el diagrama
 
 | Notación | Significado |
 |---|---|
-| Rectángulo gris (Chen) | Entidad |
-| Rombo (Chen) | Relación, con el verbo que la nombra ("emplea", "firma"...) |
-| Óvalo subrayado (Chen) | Atributo llave |
-| (mín, máx) junto a una entidad (Chen) | Cuántas veces participa esa entidad en la relación |
-| Tabla con columnas (relacional) | Negritas: obligatoria; subrayada: llave primaria; PK, FK, UQ al margen |
-| `||` / `|o` / `<o` (relacional) | Exactamente uno / cero o uno / cero o muchos |
-| Recuadro gris sin columnas | Tabla de otra área, mostrada como referencia |
+| Recuadro con columnas | Una tabla: nombre arriba; abajo, cada columna con su tipo |
+| Color del encabezado | Área a la que pertenece la tabla (la leyenda de colores va arriba del diagrama) |
+| PK / FK / UQ al margen | Llave primaria / llave foránea / valor único |
+| Negritas · subrayado | Columna obligatoria (`NOT NULL`) · columna de la llave primaria |
+| `||` en el extremo de una línea | Exactamente uno |
+| `|o` en el extremo de una línea | Cero o uno |
+| `<o` (la "pata de gallo") en el extremo | Cero o muchos |
+| Texto sobre la línea | El verbo de la relación ("emplea", "firma", "cobra"...) |
+| Recuadro punteado "archivo · atajo" | La tabla `archivo` (ver 2.3), a la que apuntan seis tablas de cuatro áreas |
+| "→ tabla (otra base)" junto a una columna | Referencia a la otra base, sin llave foránea (ver 2.1) |
+| Recuadros punteados grandes | Las dos bases: `nomina` y `nomina_acceso` |
 
-Cada diagrama se entrega en PNG, SVG y PDF, con su fuente editable (`.dot`), en
-`diagramas/datos/`. Todos se generaron con una revisión automática de cruces de líneas: el
-programa prueba acomodos hasta encontrar uno sin cruces.
+Dos decisiones de dibujo merecen explicación:
 
-#### 5.3 Parámetros legales
+* **Los atajos de `archivo`.** Seis tablas guardan nueve referencias a `archivo` (el CFDI, por
+  ejemplo, una a su XML y otra a su PDF). Si esas nueve líneas salieran de un solo recuadro,
+  los cruces de líneas del diagrama se duplicarían (se midió). Por eso `archivo` se dibuja
+  completo una vez y, junto a cada tabla que lo usa, aparece un atajo con solo su nombre. La
+  línea y su cardinalidad son las mismas; solo se acorta el camino. Herramientas como Oracle
+  Data Modeler hacen lo mismo con las tablas que usa todo el modelo.
+* **Sin línea entre las dos bases.** PostgreSQL no permite llaves foráneas entre bases
+  distintas, así que entre `nomina` y `nomina_acceso` no hay relación que dibujar. Las tres
+  columnas que guardan un identificador de la otra base (`usuario.id_empresa`,
+  `usuario.id_empleado` y `area_supervisor.id_usuario`) lo dicen junto a su nombre, y la
+  aplicación valida que el identificador exista.
 
-![Figura C1 · Parámetros (Chen)](../diagramas/datos/C1_nomina_parametros.png)
+La bitácora de auditoría aparece sin líneas a propósito: guarda el nombre de la tabla y el
+identificador del renglón afectado, para seguir registrando aunque el renglón cambie o se
+borre.
 
-![Figura R1 · Parámetros (relacional)](../diagramas/datos/R1_nomina_parametros.png)
+El diagrama **se genera leyendo la base viva** (`diagramas_desde_bd.py`), así que no puede
+quedar desfasado del esquema. El programa prueba varios acomodos, descarta los que pasan una
+línea por encima de una tabla y se queda con el de menos cruces. Cada versión se entrega en
+PNG, en SVG y PDF (vectoriales: se amplían sin perder nitidez y son los que conviene imprimir
+en tabloide o en plotter), y con su fuente editable (`.dot`), en `diagramas/datos/`.
 
-#### 5.4 Organización
+#### 5.2 Versión simplificada
 
-![Figura C2 · Organización (Chen)](../diagramas/datos/C2_nomina_organizacion.png)
+![Figura R2 · Modelo entidad-relación simplificado: las 40 tablas con sus llaves](../diagramas/datos/R2_modelo_simplificado.svg)
 
-![Figura R2 · Organización (relacional)](../diagramas/datos/R2_nomina_organizacion.png)
+#### 5.3 Versión completa
 
-#### 5.5 Archivos
-
-![Figura C3 · Archivos (Chen)](../diagramas/datos/C3_nomina_archivos.png)
-
-![Figura R3 · Archivos (relacional)](../diagramas/datos/R3_nomina_archivos.png)
-
-#### 5.6 Personal
-
-![Figura C4 · Personal (Chen)](../diagramas/datos/C4_nomina_personal.png)
-
-![Figura R4 · Personal (relacional)](../diagramas/datos/R4_nomina_personal.png)
-
-#### 5.7 Prestaciones
-
-![Figura C5 · Prestaciones (Chen)](../diagramas/datos/C5_nomina_prestaciones.png)
-
-![Figura R5 · Prestaciones (relacional)](../diagramas/datos/R5_nomina_prestaciones.png)
-
-#### 5.8 Asistencia
-
-![Figura C6 · Asistencia (Chen)](../diagramas/datos/C6_nomina_asistencia.png)
-
-![Figura R6 · Asistencia (relacional)](../diagramas/datos/R6_nomina_asistencia.png)
-
-#### 5.9 Nómina
-
-![Figura C7 · Nómina (Chen)](../diagramas/datos/C7_nomina_nomina.png)
-
-![Figura R7 · Nómina (relacional)](../diagramas/datos/R7_nomina_nomina.png)
-
-#### 5.10 Fiscal
-
-![Figura C8 · Fiscal (Chen)](../diagramas/datos/C8_nomina_fiscal.png)
-
-![Figura R8 · Fiscal (relacional)](../diagramas/datos/R8_nomina_fiscal.png)
-
-#### 5.11 Auditoría
-
-La bitácora no tiene llaves foráneas a propósito: guarda el nombre de la tabla y el
-identificador del renglón afectado, para seguir registrando aunque el renglón cambie.
-
-![Figura R9 · Auditoría (relacional)](../diagramas/datos/R9_nomina_auditoria.png)
-
-#### 5.12 Base de acceso
-
-![Figura C10 · Acceso (Chen)](../diagramas/datos/C1_acceso_acceso.png)
-
-![Figura R10 · Acceso (relacional)](../diagramas/datos/R1_acceso_acceso.png)
+![Figura R1 · Modelo entidad-relación completo: las 40 tablas con todas sus columnas](../diagramas/datos/R1_modelo_completo.svg)
 
 ### 6. Cardinalidades
 
@@ -1374,7 +1345,7 @@ hispanohablante:
 
 | Herramienta | Qué hace |
 |---|---|
-| `diagramas_desde_bd.py` | Dibuja los diagramas E-R y relacionales leyendo la base, y busca el acomodo sin cruces |
+| `diagramas_desde_bd.py` | Dibuja el diagrama E-R de las dos bases (completo y simplificado) leyendo la base viva, y busca el acomodo con menos cruces |
 | `diccionario_de_datos.py` | Genera el diccionario de datos desde la base y los scripts |
 | `casos_de_uso_svg.py` | Dibuja los diagramas de casos de uso con acomodo fijo y revisión de cruces |
 | `md_word.py` | Convierte los documentos de Markdown a Word y PDF con la plantilla corporativa |
