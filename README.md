@@ -36,7 +36,7 @@ El instalador trae Raya y **brModelo CASE** con su propio Java. Usuarios de prue
 
 | Carpeta | Contenido |
 |---|---|
-| `bd/` | Base `raya`: `01` a `07`, en el orden en que se ejecutan (tablas, reglas, vistas y permisos, catálogos, demostración, consultas útiles) |
+| `bd/` | Base `raya`: `01` a `07`, en el orden en que se ejecutan (tablas, reglas, vistas y permisos, catálogos, demostración, consultas útiles); `08` trae un INSERT de ejemplo por tabla |
 | `app/` | Aplicación: `raya/` (lógica y cálculo; todo el SQL en `consultas.py`) y `pantallas/` (interfaz CustomTkinter) |
 | `pruebas/` | 32 pruebas automáticas: 18 del cálculo y 14 contra la base |
 | `case/` | brModelo edición CASE (`brModelo/`), servidor MCP (`mcp/`), modelo conceptual y todo lo generado (`generado/`: 21 scripts SQL, MongoDB, Python, diccionario) |
