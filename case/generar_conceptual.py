@@ -1,31 +1,22 @@
 """
-Genera el MODELO CONCEPTUAL (Entidad-Relación) del núcleo de Raya como archivo de
-brModelo, la herramienta CASE de la materia:  case/raya_conceptual.xml
+Genera el MODELO CONCEPTUAL (Entidad-Relación) de Raya 2.0 como archivo de brModelo:
+    case/raya_conceptual.xml
 
     python case/generar_conceptual.py
 
-Por qué un script y no dibujarlo a mano: el modelo queda como texto, se revisa en git
-y se regenera igual cada vez. brModelo lo abre con Arquivo > Abrir (filtro
-"BrModelo(xml)"); desde ahí se convierte a modelo lógico y a SQL con sus propios
-botones (la guía escolar/demo/Guia_herramienta_CASE.pdf lo muestra paso a paso).
+Por qué un script y no dibujarlo a mano: el modelo queda como texto, se revisa en git y se
+regenera igual cada vez. Después, en brModelo (edición CASE):
+    Archivo > Abrir > raya_conceptual.xml
+    Diagrama > Comandos > Convertir a lógico automáticamente   (modelo relacional)
+    Diagrama > Comandos > Generar código > Script SQL para PostgreSQL
 
-Por qué solo el NÚCLEO (9 de las 34 tablas de nomina): es lo que se explica en la
-exposición —quién trabaja dónde, en qué periodo cobra y cómo se desglosa su recibo—.
-Las 34 tablas completas están en el diagrama E-R de diagramas/datos (R1 y R2), que se
-dibuja leyendo la base viva.
+Notación de Heuser (la de brModelo): el par (mín,máx) junto a una entidad E dice con
+cuántas ocurrencias de E se asocia UNA ocurrencia de la otra entidad.
+    AREA (1,1) —agrupa— (0,n) EMPLEADO
+    = cada empleado está en exactamente 1 área; un área agrupa de 0 a n empleados.
 
-Lo que este modelo NO tiene, a propósito, porque es conceptual:
-  * llaves foráneas (id_area dentro de empleado): eso lo decide la conversión al
-    modelo lógico, que la hace brModelo, no nosotros.
-  * la tabla recibo_concepto: aquí es la RELACIÓN N:M "desglosa" con sus atributos
-    (importes); la herramienta CASE la vuelve tabla.
-  * empleado.id_empresa: en la base existe para filtrar rápido por empresa, pero
-    conceptualmente se deduce del área (área -> empresa); dibujarla sería redundante.
-
-Cardinalidades en notación de Heuser (la de brModelo): el par (mín,máx) junto a una
-entidad E dice con cuántas ocurrencias de E se asocia UNA ocurrencia de la otra.
-Ej.: EMPRESA (1,1) —organiza— (1,n) AREA: cada área es de exactamente una empresa;
-cada empresa tiene de 1 a n áreas.
+Lo que este modelo NO tiene, a propósito, porque es conceptual: llaves foráneas. Las pone
+la conversión al modelo lógico.
 """
 import random
 from pathlib import Path
@@ -36,16 +27,18 @@ SALIDA = Path(__file__).resolve().parent / "raya_conceptual.xml"
 # Códigos de cardinalidad de brModelo (enum TiposCard: C11, C01, C1N, C0N)
 CARD = {"(1,1)": 0, "(0,1)": 1, "(1,n)": 2, "(0,n)": 3}
 
-ENT_W, ENT_H = 150, 50          # tamaño de una entidad
-REL_W, REL_H = 110, 60          # tamaño de un rombo de relación
-PASO_ATR = 20                   # separación vertical entre atributos
+ENT_W, ENT_H = 150, 50
+REL_W, REL_H = 110, 60
+PASO_ATR = 20
+DY = 260        # todo baja 260 px para que los atributos que van arriba quepan en la hoja
 
 _ids = iter(range(2, 10_000))   # el 1 es el propio DIAGRAMA
-elementos = []                  # XML de cada figura, en orden
+elementos = []
 
 
 def _base(texto, bounds, dicc="", obs=""):
     x, y, w, h = bounds
+    y += DY
     return (
         f'<Bounds Height="{h}" Left="{x}" Top="{y}" Width="{w}"/>'
         f"<Texto>{escape(texto)}</Texto>"
@@ -58,7 +51,7 @@ def _base(texto, bounds, dicc="", obs=""):
 
 def _ligacao(id_a, id_b, puntos, card="", papel=""):
     """Línea entre dos figuras. Si trae cardinalidad, se dibuja junto a la punta A."""
-    pts = "".join(f'<Ponto Left="{px}" Top="{py}"/>' for px, py in puntos)
+    pts = "".join(f'<Ponto Left="{px}" Top="{py + DY}"/>' for px, py in puntos)
     card_xml = ""
     if card:
         (ax, ay), (bx, by) = puntos[0], puntos[1]
@@ -84,13 +77,13 @@ def _ligacao(id_a, id_b, puntos, card="", papel=""):
     )
 
 
-def entidad(nombre, x, y, dicc):
+def entidad(nombre, x, y, dicc, ancho=ENT_W):
     id_ = next(_ids)
     elementos.append(
-        f'<Entidade ID="{id_}">' + _base(nombre, (x, y, ENT_W, ENT_H), dicc)
+        f'<Entidade ID="{id_}">' + _base(nombre, (x, y, ancho, ENT_H), dicc)
         + '<AtributosOcultos Valor=""/></Entidade>'
     )
-    return {"id": id_, "x": x, "y": y, "w": ENT_W, "h": ENT_H}
+    return {"id": id_, "x": x, "y": y, "w": ancho, "h": ENT_H}
 
 
 def relacion(nombre, x, y, dicc):
@@ -103,10 +96,29 @@ def relacion(nombre, x, y, dicc):
     return {"id": id_, "x": x, "y": y, "w": ancho, "h": REL_H}
 
 
+def entidad_asociativa(nombre, relacion_interna, x, y, w, h, dicc):
+    """
+    Entidad asociativa (Heuser): una relación N:M a la que se trata como entidad para poder
+    relacionarla con otra cosa. Se dibuja como un rombo dentro de un rectángulo.
+    Las líneas de las entidades que asocia van al ROMBO (id_interno); las relaciones de la
+    entidad asociativa con otras entidades van al RECTÁNGULO (id).
+    """
+    id_ = next(_ids)
+    id_int = next(_ids)
+    elementos.append(
+        f'<EntidadeAssociativa ID="{id_}">' + _base(nombre, (x, y, w, h), dicc)
+        + '<AtributosOcultos Valor=""/>'
+        f'<Relacionamento ID="{id_int}">' + _base(relacion_interna, (x + 20, y + 15, w - 40, h - 25), dicc)
+        + "</Relacionamento></EntidadeAssociativa>"
+    )
+    return ({"id": id_, "x": x, "y": y, "w": w, "h": h},
+            {"id": id_int, "x": x + 20, "y": y + 15, "w": w - 40, "h": h - 25})
+
+
 def atributos(dueno, lista, lado):
     """
-    Dibuja los atributos como un "peine" bajo (o sobre) su dueño.
-      lista: tuplas (nombre, tipo). Un nombre con * es IDENTIFICADOR.
+    Dibuja los atributos como un "peine".
+      lista: tuplas (nombre, tipo). "*nombre" = IDENTIFICADOR; "?nombre" = OPCIONAL (0,1).
       lado:  "izq" / "der" = columna bajo el dueño, pegada a ese borde;
              "arriba"      = columna sobre el dueño, borde izquierdo.
     """
@@ -114,7 +126,8 @@ def atributos(dueno, lista, lado):
     espina = x + 12 if lado in ("izq", "arriba") else x + w - 12
     for i, (nombre, tipo) in enumerate(lista):
         ident = nombre.startswith("*")
-        nombre = nombre.lstrip("*")
+        opcional = nombre.startswith("?")
+        nombre = nombre.lstrip("*?")
         if lado == "arriba":
             top = y - 22 - (len(lista) - 1 - i) * PASO_ATR
             fin = (espina, y)
@@ -128,106 +141,134 @@ def atributos(dueno, lista, lado):
             + _base(nombre, (left, top, 8 * len(nombre) + 16, 14))
             + '<DirecaoFromInspector Valor="0"/><Autosize Valor="true"/>'
             f'<Identificador Valor="{str(ident).lower()}"/>'
-            '<Opcional Valor="false"/><Multivalorado Valor="false"/>'
-            '<CardMinFromString Valor="1"/><CardMaxFromString Valor="n"/>'
+            f'<Opcional Valor="{str(opcional).lower()}"/><Multivalorado Valor="false"/>'
+            f'<CardMinFromString Valor="{0 if opcional else 1}"/><CardMaxFromString Valor="1"/>'
             f'<TipoAtributo Valor="{escape(tipo)}"/></Atributo>'
         )
         _ligacao(id_, dueno["id"], [(left - 3, top + 4), (espina, top + 4), fin])
 
 
-def une(ent, rel, card, desde, hasta):
+def une(ent, rel, card, desde, hasta, papel=""):
     """Liga entidad -> relación con su cardinalidad (del lado de la entidad)."""
-    _ligacao(ent["id"], rel["id"], [desde, hasta], card)
+    _ligacao(ent["id"], rel["id"], [desde, hasta], card, papel)
 
 
 # =============================================================================
-#  EL MODELO (los nombres son los de la base nomina)
-#  Arriba la estructura de la empresa; en medio el trabajador; a la derecha la nómina.
+#  EL MODELO DE RAYA 2.0 (11 entidades; los nombres son los de la base `raya`)
 #
-#                 AREA ──organiza── EMPRESA ──abre── PERIODO
-#               ╱                      │                │
-#       adscribe                    define           incluye
-#               ╲                      │                │
-#                 EMPLEADO ──ocupa──  PUESTO           RECIBO ──desglosa── CONCEPTO
-#                    │   └──────────cobra───────────────┘
-#                 presenta
-#                    │
-#                INCIDENCIA ──clasifica── TIPO_INCIDENCIA
+#  Fila de arriba: quién usa el sistema.   En medio: el trabajador.   Abajo: la nómina.
 #
-# "adscribe" va por la izquierda para dejar libre el espacio sobre EMPLEADO, donde van
-# sus atributos; así ninguna línea pasa encima de un texto.
+#     AREA ─agrupa─┐            USUARIO ──autoriza── PERIODO
+#                  │               │  ╲                 │  │
+#     PUESTO ─ocupa┤        accede como  captura/revisa  │ incluye
+#                  │               │       ╲         registra │
+#                  EMPLEADO ─presenta───── INCIDENCIA ─┘      │
+#                  │   │  ╰─────────────cobra────────────── RECIBO
+#               tiene  es jefe de                              │
+#                  │                                     [DESGLOSE] ── CONCEPTO
+#               DESCUENTO ───────aplica────────────────────┘
+#
+#  BITACORA no se relaciona con nadie: la llenan los triggers.
 # =============================================================================
-area     = entidad("AREA", 280, 300, "Departamento o sucursal; también es centro de costo")
-organiza = relacion("organiza", 530, 295, "Una empresa se divide en áreas")
-empresa  = entidad("EMPRESA", 760, 300, "Patrón que paga la nómina (Teocintle Panadería)")
-abre     = relacion("abre", 1030, 295, "La empresa abre un periodo de pago por semana o quincena")
-periodo  = entidad("PERIODO", 1260, 300, "Semana o quincena de pago, con su estado (abierto, calculado, autorizado...)")
 
-adscribe = relacion("adscribe", 60, 470, "Cada trabajador pertenece a un área")
-define   = relacion("define", 780, 470, "La empresa define su catálogo de puestos")
-incluye  = relacion("incluye", 1280, 470, "Un periodo tiene un recibo por trabajador")
+usuario  = entidad("USUARIO",    900, 120,  "Persona que entra al sistema con correo y contraseña; tiene un rol", 220)
+autoriza = relacion("autoriza", 1240, 115,  "Dirección autoriza la semana antes de pagarla")
+periodo  = entidad("PERIODO",   1560, 120,  "Una semana de nómina con su estado: abierto, calculado, autorizado o pagado")
 
-empleado = entidad("EMPLEADO", 280, 640, "Trabajador con su RFC, CURP y NSS validados por dígito verificador")
-ocupa    = relacion("ocupa", 530, 635, "Cada trabajador ocupa un puesto")
-puesto   = entidad("PUESTO", 760, 640, "Puesto con su rango de salario y su riesgo de trabajo")
-recibo   = entidad("RECIBO", 1260, 640, "Recibo de nómina de un trabajador en un periodo: totales y neto")
-desglosa = relacion("desglosa", 1510, 635, "N:M: un recibo lleva varios conceptos y un concepto sale en muchos recibos")
-concepto = entidad("CONCEPTO", 1760, 640, "Percepción o deducción del catálogo del SAT (sueldo, ISR, IMSS...)")
-cobra    = relacion("cobra", 780, 860, "Un trabajador cobra un recibo en cada periodo")
+area     = entidad("AREA",       120, 420,  "Departamento de la panadería (producción, mostrador, reparto...)")
+agrupa   = relacion("agrupa",    380, 415,  "Cada empleado pertenece a un área")
+accede   = relacion("accede como", 920, 290, "Un empleado puede tener usuario para ver sus recibos")
+captura  = relacion("captura",  1120, 290,  "El supervisor captura la incidencia")
+revisa   = relacion("revisa",   1300, 290,  "RH aprueba o rechaza la incidencia (no puede ser quien la capturó)")
 
-presenta = relacion("presenta", 300, 860, "Lo que le pasa a un trabajador: faltas, horas extra, incapacidades")
-incidenc = entidad("INCIDENCIA", 280, 1030, "Hecho que cambia el pago; la captura un supervisor y la aprueba RH")
-clasific = relacion("clasifica", 530, 1025, "Cada incidencia es de un tipo del catálogo")
-tipo     = entidad("TIPO_INCIDENCIA", 760, 1030, "Catálogo: falta, retardo, horas extra, vacaciones...")
+empleado = entidad("EMPLEADO",   650, 520,  "Trabajador de la panadería; nunca se borra, se da de baja", 260)
+presenta = relacion("presenta", 1010, 515,  "Lo que le pasó a un trabajador en la semana")
+incidenc = entidad("INCIDENCIA", 1230, 520, "Falta, incapacidad u horas extra de una semana; una por tipo")
+registra = relacion("registra", 1420, 400,  "La incidencia es de una semana")
 
-atributos(area, [("*id_area", "INTEGER"), ("clave", "VARCHAR(10)"), ("nombre", "VARCHAR(80)"),
-                 ("es_centro_costo", "BOOLEAN")], "arriba")
-atributos(empresa, [("*id_empresa", "INTEGER"), ("rfc", "CHAR(12)"), ("razon_social", "VARCHAR(200)"),
-                    ("registro_patronal", "CHAR(11)"), ("prima_riesgo", "NUMERIC(7,5)"),
-                    ("tasa_isn", "NUMERIC(4,2)")], "arriba")
-atributos(periodo, [("*id_periodo", "INTEGER"), ("periodicidad_pago", "CHAR(2)"), ("anio", "SMALLINT"),
-                    ("numero", "SMALLINT"), ("fecha_inicio", "DATE"), ("fecha_fin", "DATE"),
-                    ("fecha_pago", "DATE"), ("estado", "VARCHAR(16)")], "arriba")
-atributos(empleado, [("*id_empleado", "INTEGER"), ("numero_empleado", "VARCHAR(10)"), ("nombre", "VARCHAR(60)"),
-                     ("primer_apellido", "VARCHAR(60)"), ("rfc", "CHAR(13)"), ("curp", "CHAR(18)"),
-                     ("nss", "CHAR(11)"), ("fecha_ingreso", "DATE")], "arriba")
-atributos(puesto, [("*id_puesto", "INTEGER"), ("nombre", "VARCHAR(80)"), ("riesgo_puesto", "CHAR(2)"),
-                   ("salario_minimo", "NUMERIC(10,2)"), ("salario_maximo", "NUMERIC(10,2)")], "der")
-atributos(recibo, [("*id_recibo", "INTEGER"), ("dias_pagados", "NUMERIC(4,1)"), ("salario_diario", "NUMERIC(10,2)"),
-                   ("total_percepciones", "NUMERIC(12,2)"), ("total_deducciones", "NUMERIC(12,2)"),
-                   ("neto", "NUMERIC(12,2)")], "izq")
-atributos(concepto, [("*clave", "VARCHAR(20)"), ("nombre", "VARCHAR(80)"), ("tipo", "VARCHAR(10)"),
+puesto   = entidad("PUESTO",     120, 640,  "Puesto con su tabulador (salario mínimo y máximo)")
+ocupa    = relacion("ocupa",     380, 635,  "Cada empleado ocupa un puesto")
+
+jefe     = relacion("es jefe de", 560, 850, "Relación recursiva: un empleado puede ser jefe de otros")
+tiene    = relacion("tiene",     805, 850,  "Descuentos fijos que se cobran cada semana")
+cobra    = relacion("cobra",    1080, 850,  "Un empleado cobra un recibo por semana")
+incluye  = relacion("incluye",  1580, 640,  "La semana tiene un recibo por empleado")
+recibo   = entidad("RECIBO",    1560, 850,  "Lo que se paga a un empleado en una semana: totales y timbre")
+
+descuent = entidad("DESCUENTO",  785, 1150, "INFONAVIT, FONACOT o préstamo: cuánto por semana y, si aplica, el total")
+aplica   = relacion("aplica",   1000, 1145, "El renglón del recibo cobra un descuento")
+desglose, desglosa = entidad_asociativa("DESGLOSE", "desglosa", 1300, 1110, 200, 110,
+                                        "Cada renglón del recibo: un concepto con su importe y su cuenta")
+concepto = entidad("CONCEPTO",  1720, 1140, "Catálogo de percepciones y deducciones con su clave del SAT")
+
+bitacora = entidad("BITACORA",   120, 1150, "Quién cambió qué y cuándo; la llenan triggers, nadie la edita")
+
+atributos(usuario, [("*id_usuario", "INTEGER"), ("correo", "VARCHAR(120)"), ("nombre", "VARCHAR(120)"),
+                    ("hash_contrasena", "VARCHAR(255)"), ("rol", "VARCHAR(10)"), ("activo", "BOOLEAN"),
+                    ("intentos_fallidos", "SMALLINT"), ("?bloqueado_hasta", "TIMESTAMP"),
+                    ("?hash_codigo", "VARCHAR(255)"), ("?codigo_vence_en", "TIMESTAMP")], "arriba")
+atributos(periodo, [("*id_periodo", "INTEGER"), ("anio", "SMALLINT"), ("numero", "SMALLINT"),
+                    ("fecha_inicio", "DATE"), ("fecha_fin", "DATE"), ("fecha_pago", "DATE"),
+                    ("estado", "VARCHAR(10)"), ("?autorizado_en", "TIMESTAMP"),
+                    ("?motivo_rechazo", "VARCHAR(300)")], "arriba")
+atributos(area, [("*id_area", "INTEGER"), ("nombre", "VARCHAR(60)")], "arriba")
+atributos(puesto, [("*id_puesto", "INTEGER"), ("nombre", "VARCHAR(60)"), ("salario_minimo", "NUMERIC(10,2)"),
+                   ("salario_maximo", "NUMERIC(10,2)")], "izq")
+atributos(empleado, [("*id_empleado", "INTEGER"), ("numero_empleado", "VARCHAR(6)"), ("nombre", "VARCHAR(60)"),
+                     ("apellidos", "VARCHAR(80)"), ("rfc", "CHAR(13)"), ("curp", "CHAR(18)"), ("nss", "CHAR(11)"),
+                     ("correo", "VARCHAR(120)"), ("fecha_ingreso", "DATE"), ("salario_diario", "NUMERIC(10,2)"),
+                     ("sindicalizado", "BOOLEAN"), ("forma_pago", "VARCHAR(13)"), ("?clabe", "CHAR(18)"),
+                     ("estatus", "VARCHAR(6)"), ("?fecha_baja", "DATE")], "arriba")
+atributos(incidenc, [("*id_incidencia", "INTEGER"), ("tipo", "VARCHAR(11)"), ("cantidad", "NUMERIC(5,2)"),
+                     ("estado", "VARCHAR(9)"), ("?comentario", "VARCHAR(300)"), ("capturada_en", "TIMESTAMP")], "der")
+atributos(recibo, [("*id_recibo", "INTEGER"), ("dias_pagados", "NUMERIC(7,4)"), ("salario_diario", "NUMERIC(10,2)"),
+                   ("sbc", "NUMERIC(10,2)"), ("total_percepciones", "NUMERIC(12,2)"),
+                   ("total_deducciones", "NUMERIC(12,2)"), ("neto", "NUMERIC(12,2)"),
+                   ("?uuid_timbre", "UUID"), ("?timbrado_en", "TIMESTAMP")], "der")
+atributos(descuent, [("*id_descuento", "INTEGER"), ("tipo", "VARCHAR(9)"), ("monto_semanal", "NUMERIC(10,2)"),
+                     ("?monto_total", "NUMERIC(12,2)"), ("fecha_inicio", "DATE"), ("activo", "BOOLEAN")], "izq")
+# Atributos de la entidad asociativa: no son del recibo ni del concepto, son de "este concepto en este recibo"
+atributos(desglose, [("importe", "NUMERIC(12,2)"), ("importe_exento", "NUMERIC(12,2)"), ("detalle", "TEXT")], "izq")
+atributos(concepto, [("*clave", "VARCHAR(20)"), ("nombre", "VARCHAR(60)"), ("tipo", "VARCHAR(10)"),
                      ("clave_sat", "CHAR(3)")], "der")
-# Atributos de la RELACIÓN N:M: no son del recibo ni del concepto, son de "este concepto en este recibo"
-atributos(desglosa, [("importe_gravado", "NUMERIC(12,2)"), ("importe_exento", "NUMERIC(12,2)"),
-                     ("cantidad", "NUMERIC(8,2)")], "der")
-atributos(incidenc, [("*id_incidencia", "INTEGER"), ("fecha", "DATE"), ("cantidad", "NUMERIC(6,2)"),
-                     ("monto", "NUMERIC(10,2)"), ("estado", "VARCHAR(9)")], "der")
-atributos(tipo, [("*clave", "VARCHAR(20)"), ("nombre", "VARCHAR(60)"), ("efecto", "VARCHAR(14)"),
-                 ("unidad", "VARCHAR(5)")], "der")
+atributos(bitacora, [("*id_bitacora", "BIGINT"), ("tabla", "VARCHAR(40)"), ("id_registro", "VARCHAR(40)"),
+                     ("accion", "VARCHAR(6)"), ("?antes", "JSONB"), ("?despues", "JSONB"),
+                     ("?id_usuario_app", "INTEGER"), ("usuario_bd", "VARCHAR(63)"), ("fecha", "TIMESTAMP")], "der")
 
-# Relaciones y cardinalidades (el par va junto a la entidad; ver docstring)
-une(empresa,  organiza, "(1,1)", (760, 325), (640, 325))
-une(area,     organiza, "(1,n)", (430, 325), (530, 325))
-une(empresa,  abre,     "(1,1)", (910, 325), (1030, 325))
-une(periodo,  abre,     "(0,n)", (1260, 325), (1140, 325))
-une(area,     adscribe, "(1,1)", (280, 325), (115, 470))
-une(empleado, adscribe, "(0,n)", (280, 665), (115, 530))
-une(empresa,  define,   "(1,1)", (835, 350), (835, 470))
-une(puesto,   define,   "(1,n)", (835, 640), (835, 530))
-une(periodo,  incluye,  "(1,1)", (1335, 350), (1335, 470))
-une(recibo,   incluye,  "(0,n)", (1335, 640), (1335, 530))
-une(puesto,   ocupa,    "(1,1)", (760, 665), (640, 665))
-une(empleado, ocupa,    "(0,n)", (430, 665), (530, 665))
-une(recibo,   desglosa, "(0,n)", (1410, 665), (1510, 665))
-une(concepto, desglosa, "(1,n)", (1760, 665), (1620, 665))
-une(empleado, cobra,    "(1,1)", (420, 690), (780, 890))
-une(recibo,   cobra,    "(0,n)", (1270, 690), (890, 890))
-une(empleado, presenta, "(1,1)", (355, 690), (355, 860))
-une(incidenc, presenta, "(0,n)", (355, 1030), (355, 920))
-une(tipo,     clasific, "(1,1)", (760, 1055), (640, 1055))
-une(incidenc, clasific, "(0,n)", (430, 1055), (530, 1055))
+# --- Relaciones y cardinalidades (el par va junto a la entidad) -----------------------
+une(usuario,  autoriza, "(0,1)", (1120, 145), (1240, 145))
+une(periodo,  autoriza, "(0,n)", (1560, 145), (1350, 145))
 
+une(area,     agrupa,   "(1,1)", (270, 445), (380, 445))
+une(empleado, agrupa,   "(0,n)", (650, 530), (490, 445))
+une(puesto,   ocupa,    "(1,1)", (270, 665), (380, 665))
+une(empleado, ocupa,    "(0,n)", (650, 560), (490, 665))
+
+une(empleado, accede,   "(0,1)", (910, 530), (975, 350))   # primero EMPLEADO: la llave va a USUARIO
+une(usuario,  accede,   "(0,1)", (930, 170), (975, 290))
+une(usuario,  captura,  "(1,1)", (1000, 170), (1175, 290))
+une(incidenc, captura,  "(0,n)", (1250, 520), (1175, 350))
+une(usuario,  revisa,   "(0,1)", (1080, 170), (1355, 290))
+une(incidenc, revisa,   "(0,n)", (1330, 520), (1355, 350))
+
+une(empleado, presenta, "(1,1)", (910, 550), (1010, 545))
+une(incidenc, presenta, "(0,n)", (1230, 545), (1120, 545))
+une(periodo,  registra, "(1,1)", (1575, 170), (1475, 400))
+une(incidenc, registra, "(0,n)", (1370, 520), (1475, 460))
+
+une(empleado, jefe,     "(0,1)", (660, 570), (585, 850), "jefe")
+une(empleado, jefe,     "(0,n)", (745, 570), (640, 850), "subordinado")
+une(empleado, tiene,    "(1,1)", (860, 570), (860, 850))
+une(descuent, tiene,    "(0,n)", (860, 1150), (860, 910))
+une(empleado, cobra,    "(1,1)", (910, 565), (1080, 880))
+une(recibo,   cobra,    "(0,n)", (1560, 880), (1190, 880))
+une(periodo,  incluye,  "(1,1)", (1690, 170), (1635, 640))
+une(recibo,   incluye,  "(0,n)", (1635, 850), (1635, 700))
+
+une(recibo,   desglosa, "(0,n)", (1600, 900), (1420, 1125))
+une(concepto, desglosa, "(1,n)", (1720, 1165), (1480, 1165))
+une(descuent, aplica,   "(0,1)", (935, 1175), (1000, 1175))
+une(desglose, aplica,   "(0,n)", (1300, 1175), (1110, 1175))
 
 uid = "-".join(f"{random.getrandbits(16):04X}" for _ in range(4))
 xml = ('<?xml version="1.0" encoding="UTF-8" standalone="no"?>'
