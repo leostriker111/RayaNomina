@@ -8,7 +8,7 @@ Por qué un script y no dibujarlo a mano: el modelo queda como texto, se revisa 
 regenera igual cada vez. Después, en brModelo (edición CASE):
     Archivo > Abrir > raya_conceptual.xml
     Diagrama > Comandos > Convertir a lógico automáticamente   (modelo relacional)
-    Diagrama > Comandos > Generar código > Script SQL para PostgreSQL
+    Diagrama > Comandos > Generar código > Script SQL (DDL) para… > PostgreSQL
 
 Notación de Heuser (la de brModelo): el par (mín,máx) junto a una entidad E dice con
 cuántas ocurrencias de E se asocia UNA ocurrencia de la otra entidad.

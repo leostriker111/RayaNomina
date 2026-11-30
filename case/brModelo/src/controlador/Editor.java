@@ -1918,6 +1918,10 @@ public class Editor extends BaseControlador implements KeyListener {
         if (!f.exists()) {
             return false;
         }
+        // edicion CASE: abierto por el MCP o un script (--sin-preguntas) no hay nadie que conteste
+        if (principal.Aplicacao.sinPreguntas) {
+            return false;
+        }
 
         try {
             FileInputStream fi = new FileInputStream(f);

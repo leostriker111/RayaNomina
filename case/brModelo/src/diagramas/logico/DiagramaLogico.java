@@ -364,10 +364,15 @@ public class DiagramaLogico extends Diagrama {
             javax.swing.JMenu m = (javax.swing.JMenu) menu;
             m.addSeparator();
             javax.swing.JMenu generar = new javax.swing.JMenu("Generar código");
-            agregarCase(generar, "Script SQL para PostgreSQL", COMM_CASE_PG, "Controler.interface.Diagrama.Command.Logico.converter.img");
-            agregarCase(generar, "Script SQL para SQL Server", COMM_CASE_SS, "Controler.interface.Diagrama.Command.Logico.converter.img");
-            agregarCase(generar, "Script SQL para MySQL / MariaDB", COMM_CASE_MY, "Controler.interface.Diagrama.Command.Logico.converter.img");
-            agregarCase(generar, "Script SQL para Oracle", COMM_CASE_OR, "Controler.interface.Diagrama.Command.Logico.converter.img");
+            // Script SQL: un renglon por manejador, en el orden alfabetico de SAP PowerDesigner
+            javax.swing.JMenu sql = new javax.swing.JMenu("Script SQL (DDL) para…");
+            for (casemx.GeneradorSQL.Manejador man : casemx.GeneradorSQL.Manejador.values()) {
+                if (man == casemx.GeneradorSQL.Manejador.ANSI) {
+                    sql.addSeparator();
+                }
+                agregarCase(sql, man.nombre, COMM_CASE_SQL + man.id, "Controler.interface.Diagrama.Command.Logico.converter.img");
+            }
+            generar.add(sql);
             generar.addSeparator();
             agregarCase(generar, "Código Python (clases y consultas SQL)", COMM_CASE_PY, "Controler.interface.Diagrama.Command.Logico.EdtC.img");
             agregarCase(generar, "Diccionario de datos (Markdown)", COMM_CASE_DIC, "Controler.interface.Diagrama.Command.Logico.EdtT.img");
@@ -377,10 +382,8 @@ public class DiagramaLogico extends Diagrama {
         }
     }
 
-    protected static final String COMM_CASE_PG = "case.sql.pg";
-    protected static final String COMM_CASE_SS = "case.sql.ss";
-    protected static final String COMM_CASE_MY = "case.sql.my";
-    protected static final String COMM_CASE_OR = "case.sql.or";
+    /** Prefijo del comando; le sigue el id del manejador: case.sql.postgresql, case.sql.hana... */
+    protected static final String COMM_CASE_SQL = "case.sql.";
     protected static final String COMM_CASE_PY = "case.python";
     protected static final String COMM_CASE_DIC = "case.diccionario";
     protected static final String COMM_CASE_NOSQL = "case.nosql";
@@ -397,14 +400,12 @@ public class DiagramaLogico extends Diagrama {
     /** Acciones de la edicion CASE; regresa true si el comando era suyo. */
     private boolean rodaComandoCase(String comm) {
         String nombre = getNomeFormatado();
+        if (comm.startsWith(COMM_CASE_SQL)) {
+            casemx.GeneradorSQL.Manejador m = casemx.GeneradorSQL.Manejador.de(comm.substring(COMM_CASE_SQL.length()));
+            casemx.Acciones.mostrar(nombre + " · SQL para " + m.nombre, casemx.Acciones.sql(this, m));
+            return true;
+        }
         switch (comm) {
-            case COMM_CASE_PG: case COMM_CASE_SS: case COMM_CASE_MY: case COMM_CASE_OR: {
-                casemx.GeneradorSQL.Manejador m = comm.equals(COMM_CASE_SS) ? casemx.GeneradorSQL.Manejador.SQLSERVER
-                        : comm.equals(COMM_CASE_MY) ? casemx.GeneradorSQL.Manejador.MYSQL
-                        : comm.equals(COMM_CASE_OR) ? casemx.GeneradorSQL.Manejador.ORACLE : casemx.GeneradorSQL.Manejador.POSTGRESQL;
-                casemx.Acciones.mostrar(nombre + " · SQL para " + m.nombre, casemx.Acciones.sql(this, m));
-                return true;
-            }
             case COMM_CASE_PY:
                 casemx.Acciones.mostrar(nombre + " · código Python", casemx.Acciones.python(this));
                 return true;

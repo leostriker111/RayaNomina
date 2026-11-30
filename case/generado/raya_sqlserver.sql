@@ -1,9 +1,12 @@
 -- ==========================================================================
--- raya_logico · script para SQL Server
--- Generado por brModelo (edicion CASE) desde el modelo logico.
+-- raya_logico · script para Microsoft SQL Server 2017 o posterior
+-- Generado por brModelo (edición CASE) desde el modelo lógico.
 -- ==========================================================================
 -- REVISAR antes de ejecutar:
---   * SQL Server no tiene ON DELETE RESTRICT: se omite y queda la regla por omision NO ACTION, que tambien impide borrar el padre.
+--   * Microsoft SQL Server 2017 o posterior no tiene ON DELETE RESTRICT: se omite y queda la regla por omisión, que también impide borrar el padre.
+
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
 
 CREATE TABLE area (
     id_area INT IDENTITY(1,1) NOT NULL,
@@ -141,7 +144,7 @@ CREATE TABLE bitacora (
     CONSTRAINT pk_bitacora PRIMARY KEY (id_bitacora)
 );
 
--- Llaves foraneas (al final para no depender del orden de las tablas)
+-- Llaves foráneas (al final para no depender del orden de las tablas)
 ALTER TABLE usuario ADD CONSTRAINT fk_usuario_id_empleado FOREIGN KEY (id_empleado) REFERENCES empleado (id_empleado) ON DELETE SET NULL;
 ALTER TABLE periodo ADD CONSTRAINT fk_periodo_id_usuario FOREIGN KEY (id_usuario) REFERENCES usuario (id_usuario) ON DELETE SET NULL;
 ALTER TABLE empleado ADD CONSTRAINT fk_empleado_id_jefe FOREIGN KEY (id_jefe) REFERENCES empleado (id_empleado);
@@ -157,4 +160,3 @@ ALTER TABLE descuento ADD CONSTRAINT fk_descuento_id_empleado FOREIGN KEY (id_em
 ALTER TABLE desglose ADD CONSTRAINT fk_desglose_id_descuento FOREIGN KEY (id_descuento) REFERENCES descuento (id_descuento) ON DELETE SET NULL;
 ALTER TABLE desglose ADD CONSTRAINT fk_desglose_clave_concepto FOREIGN KEY (clave_concepto) REFERENCES concepto (clave);
 ALTER TABLE desglose ADD CONSTRAINT fk_desglose_id_recibo FOREIGN KEY (id_recibo) REFERENCES recibo (id_recibo);
-

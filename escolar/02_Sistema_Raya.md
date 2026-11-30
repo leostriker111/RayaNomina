@@ -110,7 +110,7 @@ Cada escritura va en una transacción: si algo falla a la mitad (el recibo 12 de
 |---|---|
 | Interfaz en español | Todos los textos traducidos, mismo diseño |
 | Convertir a lógico automáticamente | Conceptual → relacional sin preguntas, resolviendo conflictos (recursivas, 1:1, dos relaciones a la misma tabla, entidades asociativas) y anotando cada decisión |
-| Generar código | Script SQL para PostgreSQL, SQL Server, MySQL/MariaDB y Oracle; código Python; diccionario de datos |
+| Generar código | Script SQL para 21 manejadores, la misma lista que SAP PowerDesigner (PostgreSQL, SQL Server, Azure SQL, Oracle, MySQL, MariaDB, SAP HANA, SAP ASE, SAP SQL Anywhere, IBM Db2 LUW y z/OS, Informix, Netezza, Teradata, Greenplum, Redshift, Hive, Access, Firebird, SQLite y ANSI); código Python; diccionario de datos |
 | Convertir a modelo NoSQL | Modelo de documentos para MongoDB: qué se incrusta y qué se referencia, y por qué |
 | Revisar el modelo | Errores (sin llave, tipos que no coinciden) y avisos (posibles datos repetidos, nombres) |
 | Puerto de control + MCP | Un asistente de IA (Claude) puede abrir, convertir y generar código en brModelo |

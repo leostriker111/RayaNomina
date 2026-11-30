@@ -18,6 +18,7 @@ import os
 import subprocess
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -27,7 +28,8 @@ PUERTO = "http://127.0.0.1:47800"
 servidor = MCPServer("brmodelo", instructions=(
     "Controla brModelo (herramienta CASE de modelado de bases de datos). Flujo típico: "
     "abrir(ruta del conceptual .xml/.brM3) -> convertir_a_logico() -> revisar_modelo() -> "
-    "generar_sql('postgresql'|'sqlserver'|'mysql'|'oracle'), generar_nosql(), generar_python(), "
+    "generar_sql(id del manejador; ver manejadores(): postgresql, sqlserver, oracle, mysql, hana, db2, "
+    "sqlite...), generar_nosql(), generar_python(), "
     "diccionario_de_datos(). guardar_imagen() exporta el diagrama actual como PNG."))
 
 
@@ -61,10 +63,10 @@ def _pedir(ruta, cuerpo=None, intentos=2):
 def _abrir_brmodelo():
     instalado = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "brModeloCASE" / "brModeloCASE.exe"
     if instalado.exists():                       # instalado con Raya: trae su propio Java
-        comando, carpeta = [str(instalado)], instalado.parent
+        comando, carpeta = [str(instalado), "--sin-preguntas"], instalado.parent
     else:
         jar = _jar()
-        comando, carpeta = ["javaw", "-jar", str(jar)], jar.parent
+        comando, carpeta = ["javaw", "-jar", str(jar), "--sin-preguntas"], jar.parent
     subprocess.Popen(comando, cwd=str(carpeta), creationflags=getattr(subprocess, "DETACHED_PROCESS", 0))
     for _ in range(30):
         time.sleep(1)
@@ -114,9 +116,18 @@ def revisar_modelo() -> dict:
 
 
 @servidor.tool()
+def manejadores() -> dict:
+    """Los 21 manejadores para los que se genera SQL (la lista de SAP PowerDesigner): id y nombre."""
+    return _pedir("/manejadores")
+
+
+@servidor.tool()
 def generar_sql(manejador: str = "postgresql") -> str:
-    """Script de creación (DDL) para 'postgresql', 'sqlserver', 'mysql' u 'oracle'."""
-    return _pedir(f"/sql?manejador={manejador}").get("texto", "")
+    """Script de creación (DDL) para un manejador. Ids: redshift, hive, firebird, greenplum, db2, db2zos,
+    informix, netezza, mariadb, access, azure, sqlserver, mysql, oracle, postgresql, ase, hana,
+    sqlanywhere, sqlite, teradata, ansi. También acepta apodos como 'mssql', 'sybase' o 'postgres'."""
+    respuesta = _pedir("/sql?manejador=" + urllib.parse.quote(manejador))
+    return respuesta.get("texto") or respuesta.get("error", "")
 
 
 @servidor.tool()

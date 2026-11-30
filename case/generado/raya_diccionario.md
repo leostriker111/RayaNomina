@@ -148,4 +148,3 @@ Generado por brModelo (edicion CASE). 11 tablas.
 | id_usuario_app | INTEGER | sí |  |  |
 | usuario_bd | VARCHAR(63) | no |  |  |
 | fecha | TIMESTAMP | no |  |  |
-

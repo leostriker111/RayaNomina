@@ -1,6 +1,6 @@
 -- ==========================================================================
--- raya_logico · script para PostgreSQL
--- Generado por brModelo (edicion CASE) desde el modelo logico.
+-- raya_logico · script para PostgreSQL 12 o posterior
+-- Generado por brModelo (edición CASE) desde el modelo lógico.
 -- ==========================================================================
 
 CREATE TABLE area (
@@ -139,7 +139,7 @@ CREATE TABLE bitacora (
     CONSTRAINT pk_bitacora PRIMARY KEY (id_bitacora)
 );
 
--- Llaves foraneas (al final para no depender del orden de las tablas)
+-- Llaves foráneas (al final para no depender del orden de las tablas)
 ALTER TABLE usuario ADD CONSTRAINT fk_usuario_id_empleado FOREIGN KEY (id_empleado) REFERENCES empleado (id_empleado) ON DELETE SET NULL;
 ALTER TABLE periodo ADD CONSTRAINT fk_periodo_id_usuario FOREIGN KEY (id_usuario) REFERENCES usuario (id_usuario) ON DELETE SET NULL;
 ALTER TABLE empleado ADD CONSTRAINT fk_empleado_id_jefe FOREIGN KEY (id_jefe) REFERENCES empleado (id_empleado);
@@ -155,4 +155,3 @@ ALTER TABLE descuento ADD CONSTRAINT fk_descuento_id_empleado FOREIGN KEY (id_em
 ALTER TABLE desglose ADD CONSTRAINT fk_desglose_id_descuento FOREIGN KEY (id_descuento) REFERENCES descuento (id_descuento) ON DELETE SET NULL;
 ALTER TABLE desglose ADD CONSTRAINT fk_desglose_clave_concepto FOREIGN KEY (clave_concepto) REFERENCES concepto (clave);
 ALTER TABLE desglose ADD CONSTRAINT fk_desglose_id_recibo FOREIGN KEY (id_recibo) REFERENCES recibo (id_recibo);
-

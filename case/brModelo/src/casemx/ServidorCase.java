@@ -10,7 +10,8 @@
  *   GET  /modelo                      el modelo logico en JSON
  *   POST /convertir                   conceptual -> logico automatico (regresa las decisiones)
  *   GET  /validar                     revision del modelo logico
- *   GET  /sql?manejador=postgresql    DDL (postgresql | sqlserver | mysql | oracle)
+ *   GET  /manejadores                 ids y nombres de los 21 manejadores de SQL
+ *   GET  /sql?manejador=postgresql    DDL (cualquier id de /manejadores: hana, db2, oracle, sqlite...)
  *   GET  /nosql                       modelo de documentos para MongoDB
  *   GET  /python                      clases y consultas en Python
  *   GET  /diccionario                 diccionario de datos en Markdown
@@ -77,6 +78,19 @@ public class ServidorCase {
         return res.get();
     }
 
+    /**
+     * El puerto se abre al arrancar, antes de que exista la ventana principal. Si llega una
+     * peticion en ese momento se espera a la ventana (hasta 30 s) en vez de fallar.
+     */
+    private static void esperarVentana() throws InterruptedException {
+        for (int i = 0; i < 300 && (principal.Aplicacao.fmPrincipal == null || principal.Aplicacao.fmPrincipal.getEditor() == null); i++) {
+            Thread.sleep(100);
+        }
+        if (principal.Aplicacao.fmPrincipal == null) {
+            throw new IllegalStateException("brModelo todavía está arrancando; intente de nuevo.");
+        }
+    }
+
     private static void atender(HttpExchange ex) throws IOException {
         String ruta = ex.getRequestURI().getPath();
         Map<String, String> q = consulta(ex.getRequestURI().getRawQuery());
@@ -84,6 +98,7 @@ public class ServidorCase {
         int codigo = 200;
         String json;
         try {
+            esperarVentana();
             json = enSwing(() -> despachar(ruta, q, cuerpo));
         } catch (Exception e) {
             codigo = 400;
@@ -144,6 +159,14 @@ public class ServidorCase {
                 return ModeloLogico.desde(logicoObligatorio()).aJson();
             case "/validar":
                 return Acciones.validar(logicoObligatorio()).aJson();
+            case "/manejadores": {
+                StringBuilder sb = new StringBuilder("{\"manejadores\":[");
+                for (GeneradorSQL.Manejador m : GeneradorSQL.Manejador.values()) {
+                    sb.append(m.ordinal() == 0 ? "" : ",").append("{\"id\":").append(Json.cadena(m.id))
+                            .append(",\"nombre\":").append(Json.cadena(m.nombre)).append('}');
+                }
+                return sb.append("]}").toString();
+            }
             case "/sql":
                 return texto(Acciones.sql(logicoObligatorio(), GeneradorSQL.Manejador.de(q.getOrDefault("manejador", "postgresql"))));
             case "/nosql":

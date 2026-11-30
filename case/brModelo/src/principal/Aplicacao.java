@@ -52,7 +52,14 @@ public class Aplicacao {
     /**
      * @param args the command line arguments
      */
+    /** edicion CASE: true si lo abrio el MCP o un script; entonces no se pregunta al arrancar. */
+    public static boolean sinPreguntas = false;
+
     public static void main(String[] args) {
+        sinPreguntas = java.util.Arrays.asList(args).contains("--sin-preguntas");
+        // edicion CASE: sin Direct3D. Con la pantalla bloqueada o por escritorio remoto, el
+        // dibujo por D3D de Java se queda esperando para siempre y la ventana nunca termina de abrir.
+        System.setProperty("sun.java2d.d3d", "false");
         initLookAndFeel();
         casemx.ServidorCase.iniciar();   // edicion CASE: puerto de control para el MCP (solo 127.0.0.1)
         JFrame.setDefaultLookAndFeelDecorated(true);

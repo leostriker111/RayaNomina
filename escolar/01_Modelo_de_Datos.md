@@ -53,7 +53,7 @@ En el mundo real así se trabaja también: una tabla que nadie captura y que sol
 
 ## Cómo se modeló: con la herramienta CASE
 
-**El modelo se dibujó en brModelo (edición CASE), la herramienta de la materia, modificada para este proyecto.** El modelo conceptual (`case/raya_conceptual.xml`) se convierte al lógico con el comando nuevo *Convertir a lógico automáticamente*, que resuelve los conflictos de la conversión y anota cada decisión; después *Generar código → Script SQL para PostgreSQL* produce el DDL (`case/generado/raya_postgresql.sql`).
+**El modelo se dibujó en brModelo (edición CASE), la herramienta de la materia, modificada para este proyecto.** El modelo conceptual (`case/raya_conceptual.xml`) se convierte al lógico con el comando nuevo *Convertir a lógico automáticamente*, que resuelve los conflictos de la conversión y anota cada decisión; después *Generar código → Script SQL (DDL) para… → PostgreSQL* produce el DDL (`case/generado/raya_postgresql.sql`).
 
 Los conflictos que la conversión resolvió sola fueron:
 
@@ -63,7 +63,7 @@ Los conflictos que la conversión resolvió sola fueron:
 - **Entidad asociativa** DESGLOSE: su llave primaria es (id_recibo, clave_concepto), sus llaves foráneas obligatorias.
 - **Nada en cascada**: las llaves usan RESTRICT, porque en nómina el historial es evidencia legal.
 
-El script de `bd/02_tablas.sql` es ese mismo DDL más lo que un diagrama no dibuja: reglas CHECK, valores por omisión, índices y comentarios. El mismo modelo generó también los scripts para SQL Server, MySQL y Oracle, y se probaron en PostgreSQL, SQL Server y MariaDB.
+El script de `bd/02_tablas.sql` es ese mismo DDL más lo que un diagrama no dibuja: reglas CHECK, valores por omisión, índices y comentarios. El mismo modelo generó también los scripts para los otros 20 manejadores de la lista de SAP PowerDesigner (SQL Server, Oracle, MySQL, MariaDB, SAP HANA, IBM Db2, Teradata, SQLite y demás, en `case/generado/`), y se ejecutaron en PostgreSQL, SQL Server, MariaDB y SQLite.
 
 ![El modelo conceptual en brModelo (notación de Heuser)](capturas/12_brmodelo_conceptual.png)
 

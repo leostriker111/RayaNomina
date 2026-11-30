@@ -617,4 +617,3 @@ BORRAR_BITACORA = """
 LISTAR_BITACORA = """
     SELECT * FROM bitacora ORDER BY id_bitacora
 """
-

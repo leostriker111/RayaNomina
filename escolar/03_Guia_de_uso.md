@@ -154,7 +154,7 @@ Mientras está calculada se puede «Reabrir para corregir» (vuelve a abierta y 
 
 ## Generar código y revisar
 
-**Con el diagrama lógico al frente: Diagrama → Comandos.** Ahí están *Generar código* (PostgreSQL, SQL Server, MySQL, Oracle, Python, diccionario), *Convertir a modelo NoSQL (MongoDB)* y *Revisar el modelo*. Cada resultado sale en una ventana con botones para copiar y guardar.
+**Con el diagrama lógico al frente: Diagrama → Comandos.** Ahí están *Generar código*, *Convertir a modelo NoSQL (MongoDB)* y *Revisar el modelo*. Dentro de *Generar código* va primero *Script SQL (DDL) para…*, con 21 manejadores en orden alfabético, los mismos de SAP PowerDesigner: de Amazon Redshift a Teradata, más ANSI genérico. Después vienen Python y el diccionario de datos. Cada script empieza con una lista «REVISAR antes de ejecutar» con lo que ese manejador no tiene y cómo se resolvió. Cada resultado sale en una ventana con botones para copiar y guardar.
 
 ![Los comandos nuevos](capturas/13_brmodelo_menu_comandos.png)
 
