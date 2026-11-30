@@ -13,7 +13,7 @@ from pantallas.p_incidencias import PantallaIncidencias
 from pantallas.p_inicio import PantallaInicio
 from pantallas.p_nomina import PantallaNomina
 from pantallas.p_recibos import PantallaMisRecibos
-from raya import seguridad
+from raya import config, seguridad
 
 # (permiso que se necesita, texto del menú, clase de la pantalla)
 MENU = [
@@ -36,6 +36,9 @@ class Aplicacion(ctk.CTk):
         self.geometry("1240x760")
         self.minsize(1080, 640)
         self.configure(fg_color=estilo.PAPEL)
+        icono = config.RECURSOS / "raya.ico"
+        if icono.exists():
+            self.iconbitmap(str(icono))
         self.sesion = None
         self.mostrar_inicio_de_sesion()
 

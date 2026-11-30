@@ -139,3 +139,46 @@ def test_saldo_del_prestamo_se_calcula_con_lo_cobrado(base_limpia):
     saldo = bd.consultar_uno("SELECT cobrado, saldo, activo FROM v_saldo_descuento")
     assert saldo["cobrado"] == D("150") and saldo["saldo"] == 0   # 100 + 50 (no cobra más que el saldo)
     assert saldo["activo"] is False                               # se apagó solo al llegar a cero
+
+
+def test_recapturar_corrige_sin_sumar_la_cantidad_vieja(base_limpia):
+    # Antes el tope de 7 días sumaba la cantidad vieja + la nueva al recapturar (5 + 6 = 11)
+    ids, u = preparar_empresa()
+    semana = nomina.abrir_siguiente_semana(u["NOMINAS"], hoy=date(2026, 3, 4))
+    incidencias.capturar(semana, ids[0], "FALTA", 5, u["SUPERVISOR"])
+    incidencias.capturar(semana, ids[0], "FALTA", 6, u["SUPERVISOR"])
+    assert bd.consultar_uno("SELECT cantidad FROM incidencia")["cantidad"] == 6
+
+
+def test_una_incidencia_aprobada_no_se_recaptura(base_limpia):
+    ids, u = preparar_empresa()
+    semana = nomina.abrir_siguiente_semana(u["NOMINAS"], hoy=date(2026, 3, 4))
+    incidencias.capturar(semana, ids[0], "HORAS_EXTRA", 3, u["SUPERVISOR"])
+    incidencias.aprobar(bd.consultar_uno("SELECT id_incidencia, id_usuario_captura FROM incidencia"), u["RH"])
+    with pytest.raises(ValueError, match="ya fue aprobada"):
+        incidencias.capturar(semana, ids[0], "HORAS_EXTRA", 9, u["SUPERVISOR"])
+    assert bd.consultar_uno("SELECT cantidad, estado FROM incidencia")["cantidad"] == 3
+
+
+def test_solo_quien_captura_borra(base_limpia):
+    ids, u = preparar_empresa()
+    semana = nomina.abrir_siguiente_semana(u["NOMINAS"], hoy=date(2026, 3, 4))
+    incidencias.capturar(semana, ids[0], "FALTA", 1, u["SUPERVISOR"])
+    with pytest.raises(ValueError):
+        incidencias.borrar(bd.consultar_uno("SELECT id_incidencia FROM incidencia")["id_incidencia"], u["RH"])
+
+
+def test_la_baja_cancela_sus_descuentos(base_limpia):
+    ids, u = preparar_empresa()
+    empleados.agregar_descuento(ids[0], "INFONAVIT", D("100"), None, u["RH"])
+    empleados.dar_de_baja(ids[0], date(2026, 3, 6), u["RH"])
+    assert bd.consultar_uno("SELECT activo FROM descuento")["activo"] is False
+
+
+def test_pasos_fuera_de_orden_dan_mensaje_claro(base_limpia):
+    _, u = preparar_empresa()
+    semana = nomina.abrir_siguiente_semana(u["NOMINAS"], hoy=date(2026, 3, 4))
+    with pytest.raises(nomina.ErrorDeNomina, match="autorizar"):
+        nomina.autorizar(semana, u["DIRECCION"])
+    with pytest.raises(nomina.ErrorDeNomina, match="pagar"):
+        nomina.pagar(semana, u["NOMINAS"])

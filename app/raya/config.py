@@ -23,6 +23,9 @@ if getattr(sys, "frozen", False):
 else:
     CARPETA_DATOS = Path(__file__).resolve().parents[2]
 
+# Lo que viene con el programa (el ícono): junto al código, o dentro del .exe ya instalado
+RECURSOS = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1])) / "recursos"
+
 RECIBOS_PDF = CARPETA_DATOS / "salidas" / "recibos"         # PDF de cada recibo
 ARCHIVOS_BANCO = CARPETA_DATOS / "salidas" / "banco"        # archivos de pago por banco
 BUZON = CARPETA_DATOS / "salidas" / "buzon"                 # correos de prueba (.eml), no se envían

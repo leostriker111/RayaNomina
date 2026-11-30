@@ -18,7 +18,9 @@ Orden: acceso, catálogos, empleados, descuentos, incidencias, semanas, recibos,
 
 USUARIO_POR_CORREO = """
     SELECT id_usuario, nombre, correo, hash_contrasena, rol, activo, intentos_fallidos,
-           bloqueado_hasta, id_empleado, hash_codigo, codigo_vence_en
+           bloqueado_hasta, id_empleado, hash_codigo, codigo_vence_en,
+           coalesce(bloqueado_hasta > now(), FALSE) AS esta_bloqueado,     -- se compara con el reloj de la BASE
+           coalesce(codigo_vence_en > now(), FALSE) AS codigo_vigente
     FROM usuario
     WHERE correo = %(correo)s
 """
@@ -121,6 +123,9 @@ DAR_DE_BAJA = """
     WHERE id_empleado = %(id_empleado)s AND estatus = 'ACTIVO'
 """
 
+# Al dar de baja se dejan de cobrar sus descuentos (ya no tendrá recibos)
+CANCELAR_DESCUENTOS_DE_EMPLEADO = "UPDATE descuento SET activo = FALSE WHERE id_empleado = %(id_empleado)s AND activo"
+
 # =============================================================================
 #  Descuentos fijos
 # =============================================================================
@@ -169,7 +174,8 @@ INCIDENCIAS_DE_LA_SEMANA = """
     ORDER BY e.numero_empleado, i.tipo
 """
 
-# Una incidencia por tipo y semana: si ya existía, se corrige y vuelve a quedar por revisar
+# Una incidencia por tipo y semana: si ya existía, se corrige y vuelve a quedar por revisar.
+# Si RH ya la APROBÓ no se toca (no regresa nada): para corregirla, RH primero la rechaza.
 CAPTURAR_INCIDENCIA = """
     INSERT INTO incidencia (tipo, cantidad, id_usuario_captura, id_empleado, id_periodo)
     VALUES (%(tipo)s, %(cantidad)s, %(id_usuario)s, %(id_empleado)s, %(id_periodo)s)
@@ -177,6 +183,7 @@ CAPTURAR_INCIDENCIA = """
     SET cantidad = EXCLUDED.cantidad, estado = 'CAPTURADA', comentario = NULL,
         id_usuario_captura = EXCLUDED.id_usuario_captura, id_usuario_revisa = NULL,
         capturada_en = now()
+    WHERE incidencia.estado <> 'APROBADA'
     RETURNING id_incidencia
 """
 
@@ -190,7 +197,11 @@ RECHAZAR_INCIDENCIA = """
     WHERE id_incidencia = %(id_incidencia)s
 """
 
-BORRAR_INCIDENCIA = "DELETE FROM incidencia WHERE id_incidencia = %(id_incidencia)s AND estado = 'CAPTURADA'"
+# Solo quien la capturó, y solo si nadie la ha revisado
+BORRAR_INCIDENCIA = """
+    DELETE FROM incidencia
+    WHERE id_incidencia = %(id_incidencia)s AND estado = 'CAPTURADA' AND id_usuario_captura = %(id_usuario)s
+"""
 
 CONTAR_INCIDENCIAS_SIN_REVISAR = """
     SELECT count(*) FROM incidencia WHERE id_periodo = %(id_periodo)s AND estado = 'CAPTURADA'

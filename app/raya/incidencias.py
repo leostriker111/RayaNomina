@@ -20,6 +20,8 @@ def capturar(id_periodo, id_empleado, tipo, cantidad, id_usuario):
     with bd.transaccion(id_usuario) as cur:
         cur.execute(consultas.CAPTURAR_INCIDENCIA, {"id_periodo": id_periodo, "id_empleado": id_empleado,
                                                     "tipo": tipo, "cantidad": cantidad, "id_usuario": id_usuario})
+        if cur.fetchone() is None:
+            raise ValueError("Esa incidencia ya fue aprobada por RH. Para corregirla, RH primero debe rechazarla.")
 
 
 def aprobar(incidencia, id_usuario):
@@ -41,4 +43,6 @@ def rechazar(incidencia, comentario, id_usuario):
 
 def borrar(id_incidencia, id_usuario):
     with bd.transaccion(id_usuario) as cur:
-        cur.execute(consultas.BORRAR_INCIDENCIA, {"id_incidencia": id_incidencia})
+        cur.execute(consultas.BORRAR_INCIDENCIA, {"id_incidencia": id_incidencia, "id_usuario": id_usuario})
+        if cur.rowcount == 0:
+            raise ValueError("Solo quien la capturó puede borrarla, y solo mientras nadie la haya revisado.")

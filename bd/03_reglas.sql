@@ -5,7 +5,7 @@
 --  legal. Si alguien entra por pgAdmin, DataGrip o un script, la base las sigue
 --  cumpliendo. La aplicación también las revisa, pero solo para dar mensajes amables.
 --
---    R1  bitacora            quién cambió qué (empleado, usuario, descuento, periodo)
+--    R1  bitacora            quién cambió qué (empleado, usuario, descuento, periodo, incidencia)
 --    R2  periodo             el estado solo avanza por el camino permitido
 --    R3  recibo / desglose   una semana autorizada ya no se toca
 --    R4  incidencia          solo en semanas abiertas, y no más de 7 días de ausencia
@@ -54,6 +54,8 @@ CREATE TRIGGER tg_bitacora_descuento AFTER INSERT OR UPDATE OR DELETE ON descuen
     FOR EACH ROW EXECUTE FUNCTION registrar_en_bitacora('id_descuento');
 CREATE TRIGGER tg_bitacora_periodo   AFTER INSERT OR UPDATE OR DELETE ON periodo
     FOR EACH ROW EXECUTE FUNCTION registrar_en_bitacora('id_periodo');
+CREATE TRIGGER tg_bitacora_incidencia AFTER INSERT OR UPDATE OR DELETE ON incidencia
+    FOR EACH ROW EXECUTE FUNCTION registrar_en_bitacora('id_incidencia');
 
 -- -----------------------------------------------------------------------------
 -- R2 · El camino del periodo (diagrama de estados)
@@ -151,6 +153,13 @@ BEGIN
         RAISE EXCEPTION 'La semana ya está % y sus renglones no se pueden cambiar', estado_semana
             USING ERRCODE = 'check_violation';
     END IF;
+    -- Un renglón solo puede cobrar un descuento del MISMO empleado del recibo
+    IF TG_OP <> 'DELETE' AND NEW.id_descuento IS NOT NULL AND NOT EXISTS (
+            SELECT 1 FROM descuento d JOIN recibo r ON r.id_empleado = d.id_empleado
+            WHERE d.id_descuento = NEW.id_descuento AND r.id_recibo = NEW.id_recibo) THEN
+        RAISE EXCEPTION 'El descuento % no es del empleado de este recibo', NEW.id_descuento
+            USING ERRCODE = 'check_violation';
+    END IF;
     RETURN coalesce(NEW, OLD);
 END $$;
 
@@ -174,11 +183,12 @@ BEGIN
     END IF;
 
     IF TG_OP <> 'DELETE' AND NEW.tipo IN ('FALTA', 'INCAPACIDAD') THEN
+        -- Solo se suma el OTRO tipo: del mismo tipo hay una sola fila por semana (UNIQUE) y es
+        -- justo la que se está escribiendo (si se recaptura, su cantidad vieja ya no cuenta).
         SELECT coalesce(sum(cantidad), 0) INTO dias_ausente
         FROM incidencia
         WHERE id_empleado = NEW.id_empleado AND id_periodo = NEW.id_periodo
-          AND tipo IN ('FALTA', 'INCAPACIDAD') AND estado <> 'RECHAZADA'
-          AND id_incidencia IS DISTINCT FROM NEW.id_incidencia;
+          AND tipo IN ('FALTA', 'INCAPACIDAD') AND tipo <> NEW.tipo AND estado <> 'RECHAZADA';
         IF NEW.estado <> 'RECHAZADA' AND dias_ausente + NEW.cantidad > 7 THEN
             RAISE EXCEPTION 'Faltas más incapacidad suman % días: una semana tiene 7', dias_ausente + NEW.cantidad
                 USING ERRCODE = 'check_violation';

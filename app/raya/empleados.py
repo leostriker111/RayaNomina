@@ -101,6 +101,7 @@ def guardar(datos, id_usuario):
 def dar_de_baja(id_empleado, fecha_baja, id_usuario):
     with bd.transaccion(id_usuario) as cur:
         cur.execute(consultas.DAR_DE_BAJA, {"id_empleado": id_empleado, "fecha_baja": fecha_baja})
+        cur.execute(consultas.CANCELAR_DESCUENTOS_DE_EMPLEADO, {"id_empleado": id_empleado})
 
 
 def agregar_descuento(id_empleado, tipo, monto_semanal, monto_total, id_usuario):

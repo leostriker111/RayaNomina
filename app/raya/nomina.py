@@ -97,11 +97,19 @@ def calcular(id_periodo, id_usuario):
     return avisos
 
 
+def exigir_estado(id_periodo, estado, accion):
+    """Revisa el estado ANTES de intentar el paso, para dar un mensaje claro (la base también lo impide)."""
+    semana = bd.consultar_uno(consultas.SEMANA_POR_ID, {"id_periodo": id_periodo})
+    if semana["estado"] != estado:
+        raise ErrorDeNomina(f"Solo se puede {accion} una semana {estado.lower()}; esta está {semana['estado'].lower()}.")
+
+
 def reabrir(id_periodo, id_usuario, motivo=None):
     """
     CALCULADO -> ABIERTO. Lo hace Nóminas para corregir algo, o Dirección al rechazar
     (entonces el motivo es obligatorio). Se borran los recibos: hay que volver a calcular.
     """
+    exigir_estado(id_periodo, "CALCULADO", "reabrir")
     with bd.transaccion(id_usuario) as cur:
         cur.execute(consultas.BORRAR_RENGLONES_DE_LA_SEMANA, {"id_periodo": id_periodo})
         cur.execute(consultas.BORRAR_RECIBOS_DE_LA_SEMANA, {"id_periodo": id_periodo})
@@ -110,6 +118,7 @@ def reabrir(id_periodo, id_usuario, motivo=None):
 
 def autorizar(id_periodo, id_usuario):
     """CALCULADO -> AUTORIZADO. Desde aquí los recibos ya no se pueden cambiar (trigger)."""
+    exigir_estado(id_periodo, "CALCULADO", "autorizar")
     with bd.transaccion(id_usuario) as cur:
         cur.execute(consultas.AUTORIZAR_SEMANA, {"id_periodo": id_periodo, "id_usuario": id_usuario})
 
@@ -123,6 +132,7 @@ def pagar(id_periodo, id_usuario):
     Después, fuera de la transacción, genera los PDF, el archivo para cada banco y los
     correos (en el buzón de prueba). Regresa la carpeta de los archivos.
     """
+    exigir_estado(id_periodo, "AUTORIZADO", "pagar")
     recibos = bd.consultar(consultas.RECIBOS_DE_LA_SEMANA, {"id_periodo": id_periodo})
     with bd.transaccion(id_usuario) as cur:
         for r in recibos:

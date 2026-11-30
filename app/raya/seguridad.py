@@ -10,7 +10,6 @@ Quién entra y qué puede hacer.
 """
 import secrets
 from dataclasses import dataclass
-from datetime import datetime
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
@@ -80,7 +79,7 @@ def entrar(correo, contrasena):
         raise ErrorDeAcceso("Correo o contraseña incorrectos.")
     if not usuario["activo"]:
         raise ErrorDeAcceso("Esta cuenta está desactivada. Hable con RH.")
-    if usuario["bloqueado_hasta"] and usuario["bloqueado_hasta"] > datetime.now():
+    if usuario["esta_bloqueado"]:
         raise ErrorDeAcceso(f"Cuenta bloqueada por intentos fallidos hasta las {usuario['bloqueado_hasta']:%H:%M}.")
     if not coincide(usuario["hash_contrasena"], contrasena):
         with bd.transaccion() as cur:
@@ -117,7 +116,7 @@ def cambiar_con_codigo(correo, codigo, nueva):
     if problema:
         raise ErrorDeAcceso(problema)
     usuario = bd.consultar_uno(consultas.USUARIO_POR_CORREO, {"correo": correo.strip().lower()})
-    if (usuario is None or not usuario["hash_codigo"] or usuario["codigo_vence_en"] < datetime.now()
+    if (usuario is None or not usuario["hash_codigo"] or not usuario["codigo_vigente"]
             or not coincide(usuario["hash_codigo"], codigo.strip())):
         raise ErrorDeAcceso("El código no es válido o ya venció. Pida otro.")
     with bd.transaccion(usuario["id_usuario"]) as cur:
@@ -130,6 +129,8 @@ def crear_acceso_de_empleado(empleado, id_usuario_rh):
     Le da a un empleado un usuario para ver sus recibos. Regresa la contraseña temporal
     (se muestra UNA vez en pantalla; en la base solo queda su hash).
     """
+    if bd.consultar_uno(consultas.USUARIO_DE_EMPLEADO, {"id_empleado": empleado["id_empleado"]}):
+        raise ErrorDeAcceso("Este empleado ya tiene acceso al sistema.")
     temporal = "Raya-" + secrets.token_hex(3) + "1"
     with bd.transaccion(id_usuario_rh) as cur:
         cur.execute(consultas.INSERTAR_USUARIO, {

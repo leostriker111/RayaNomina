@@ -59,9 +59,13 @@ def _pedir(ruta, cuerpo=None, intentos=2):
 
 
 def _abrir_brmodelo():
-    jar = _jar()
-    subprocess.Popen(["javaw", "-jar", str(jar)], cwd=str(jar.parent),
-                     creationflags=getattr(subprocess, "DETACHED_PROCESS", 0))
+    instalado = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "brModeloCASE" / "brModeloCASE.exe"
+    if instalado.exists():                       # instalado con Raya: trae su propio Java
+        comando, carpeta = [str(instalado)], instalado.parent
+    else:
+        jar = _jar()
+        comando, carpeta = ["javaw", "-jar", str(jar)], jar.parent
+    subprocess.Popen(comando, cwd=str(carpeta), creationflags=getattr(subprocess, "DETACHED_PROCESS", 0))
     for _ in range(30):
         time.sleep(1)
         try:
