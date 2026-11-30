@@ -223,3 +223,24 @@ CREATE INDEX ix_recibo_empleado     ON recibo (id_empleado);       -- "mis recib
 CREATE INDEX ix_desglose_concepto   ON desglose (clave_concepto);
 CREATE INDEX ix_desglose_descuento  ON desglose (id_descuento);
 CREATE INDEX ix_bitacora_registro   ON bitacora (tabla, id_registro);
+
+-- -----------------------------------------------------------------------------
+-- El VERBO de cada relación, guardado en la propia base (se lee de padre a hijo):
+-- "un área AGRUPA empleados". Los diagramas y el documento del modelo se arman
+-- leyendo estos comentarios, así el dibujo nunca dice otra cosa que la base.
+-- -----------------------------------------------------------------------------
+COMMENT ON CONSTRAINT empleado_id_area_fkey             ON empleado   IS 'agrupa';
+COMMENT ON CONSTRAINT empleado_id_puesto_fkey           ON empleado   IS 'es ocupado por';
+COMMENT ON CONSTRAINT empleado_id_jefe_fkey             ON empleado   IS 'es jefe de';
+COMMENT ON CONSTRAINT usuario_id_empleado_fkey          ON usuario    IS 'accede como';
+COMMENT ON CONSTRAINT periodo_id_usuario_fkey           ON periodo    IS 'autoriza';
+COMMENT ON CONSTRAINT incidencia_id_empleado_fkey       ON incidencia IS 'presenta';
+COMMENT ON CONSTRAINT incidencia_id_periodo_fkey        ON incidencia IS 'registra';
+COMMENT ON CONSTRAINT incidencia_id_usuario_captura_fkey ON incidencia IS 'captura';
+COMMENT ON CONSTRAINT incidencia_id_usuario_revisa_fkey ON incidencia IS 'revisa';
+COMMENT ON CONSTRAINT descuento_id_empleado_fkey        ON descuento  IS 'tiene';
+COMMENT ON CONSTRAINT recibo_id_periodo_fkey            ON recibo     IS 'incluye';
+COMMENT ON CONSTRAINT recibo_id_empleado_fkey           ON recibo     IS 'cobra';
+COMMENT ON CONSTRAINT desglose_id_recibo_fkey           ON desglose   IS 'se desglosa en';
+COMMENT ON CONSTRAINT desglose_clave_concepto_fkey      ON desglose   IS 'clasifica';
+COMMENT ON CONSTRAINT desglose_id_descuento_fkey        ON desglose   IS 'se cobra en';
