@@ -1,1 +1,1 @@
-"""Raya · sistema de nómina. Ver profesional/04_Mapa_del_Codigo para saber qué hace cada módulo."""
+"""Raya 2.0: la lógica del sistema de nómina (sin pantallas)."""
