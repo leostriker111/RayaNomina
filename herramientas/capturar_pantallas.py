@@ -1,183 +1,105 @@
 """
-Toma capturas de las pantallas de Raya para el manual (profesional/capturas/).
+Toma capturas de cada pantalla de Raya con cada rol, para la guía de uso.
 
-    python herramientas/capturar_pantallas.py
+    python herramientas/capturar_pantallas.py [carpeta_salida]
 
-Abre la app de verdad, entra con distintos usuarios de prueba y fotografía cada
-pantalla con PrintWindow (Workbench/herramientas/capturar_ventana.py), que
-funciona aunque la ventana esté tapada o la sesión sea remota.
+Abre la aplicación de verdad, entra con los usuarios de demostración y va guardando PNG.
+Necesita la base `raya` con la demostración (herramientas/crear_base.ps1 -Demo).
 """
+import ctypes
 import sys
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(RAIZ / "app"))
-sys.path.insert(0, str(RAIZ.parents[2] / "Workbench" / "herramientas"))
+from PIL import ImageGrab
 
-from capturar_ventana import capturar                         # noqa: E402
-from ventanas import principal                                  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
+ctypes.windll.shcore.SetProcessDpiAwareness(1)
 
-DESTINO = RAIZ / "profesional" / "capturas"
-DESTINO.mkdir(parents=True, exist_ok=True)
+from pantallas.p_empleados import FormularioEmpleado, VentanaDescuentos  # noqa: E402
+from pantallas.p_nomina import VentanaRecibo  # noqa: E402
+from pantallas.ventana import Aplicacion  # noqa: E402
+from raya import bd, consultas, seguridad  # noqa: E402
 
-app = principal.Aplicacion()
-app.geometry("1280x720+0+0")      # arriba a la izquierda: lejos de la barra de tareas (PrintWindow no la pinta)
-pasos = []
+SALIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "escolar" / "capturas"
+SALIDA.mkdir(parents=True, exist_ok=True)
 
-
-def foto(nombre):
-    app.update()
-    capturar(app.winfo_id(), DESTINO / f"{nombre}.png")
-
-
-def entrar(correo, contrasena):
-    app.mostrar_inicio_de_sesion()
-    app.campo_correo.insert(0, correo)
-    app.campo_contrasena.insert(0, contrasena)
-    app.entrar()
-
-
-def pantalla_actual():
-    return app.contenido.winfo_children()[-1]
+# (archivo, correo, contraseña, pantalla del menú, acción extra)
+RECORRIDO = [
+    ("01_inicio_de_sesion", None, None, None, None),
+    ("02_inicio_nominas", "nominas@teocintle.example", "Nominas2026x", "Inicio", None),
+    ("03_empleados_rh", "rh@teocintle.example", "RecursosH2026", "Empleados", None),
+    ("04_formulario_empleado", "rh@teocintle.example", "RecursosH2026", "Empleados", "formulario"),
+    ("05_descuentos", "rh@teocintle.example", "RecursosH2026", "Empleados", "descuentos"),
+    ("06_incidencias_supervisor", "supervisor@teocintle.example", "Supervisor2026", "Incidencias", None),
+    ("07_incidencias_rh", "rh@teocintle.example", "RecursosH2026", "Incidencias", None),
+    ("08_nomina_semanas", "nominas@teocintle.example", "Nominas2026x", "Nómina semanal", None),
+    ("09_detalle_recibo", "nominas@teocintle.example", "Nominas2026x", "Nómina semanal", "recibo"),
+    ("10_inicio_direccion", "direccion@teocintle.example", "Direccion2026", "Inicio", None),
+    ("11_consultas", "direccion@teocintle.example", "Direccion2026", "Consultas", "consulta"),
+]
 
 
-def paso_login():
-    app.campo_correo.insert(0, "rh@teocintle.example")
-    foto("01_inicio_de_sesion")
-
-
-def paso_inicio():
-    entrar("direccion@teocintle.example", "Direccion2026")
-    foto("02_inicio_direccion")
-
-
-def paso_empleados():
-    entrar("rh@teocintle.example", "Personal2026rh")
-    app.abrir("Empleados", principal.PantallaEmpleados)
-    foto("03_empleados_lista")
-
-
-def paso_formulario():
-    from ventanas.pantalla_empleados import Formulario
-    pantalla = pantalla_actual()
-    ventana = Formulario(pantalla, pantalla.empleados, pantalla.catalogos, 8, al_guardar=pantalla.cargar)
+def foto(ventana, nombre):
     ventana.update()
-    app.after(300)
-    ventana.update()
-    capturar(ventana.winfo_id(), DESTINO / "04_empleado_formulario.png")
-    ventana.destroy()
+    x, y = ventana.winfo_rootx(), ventana.winfo_rooty()
+    ImageGrab.grab(bbox=(x, y, x + ventana.winfo_width(), y + ventana.winfo_height()), all_screens=True).save(SALIDA / f"{nombre}.png")
+    print("  ", nombre)
 
 
-def paso_incidencias():
-    app.abrir("Incidencias", principal.PantallaIncidencias)
-    foto("05_incidencias_rh")
+def abrir_extra(app, actual, extra):
+    """Abre la ventana secundaria que se quiere fotografiar; regresa la ventana a capturar."""
+    if extra == "formulario":
+        fila = next(f for f in actual.filas if f["numero_empleado"] == "E0005")
+        return FormularioEmpleado(actual, bd.consultar_uno(consultas.EMPLEADO_POR_ID, {"id_empleado": fila["id_empleado"]}))
+    if extra == "descuentos":
+        return VentanaDescuentos(actual, next(f for f in actual.filas if f["numero_empleado"] == "E0013"))
+    if extra == "recibo":
+        actual.arbol_semanas.selection_set("1")
+        actual.update()
+        return VentanaRecibo(actual, next(r for r in actual.recibos if r["numero_empleado"] == "E0009")["id_recibo"])
+    if extra == "consulta":
+        actual.menu.set("Costo de cada semana")
+        actual.mostrar()
+        actual.ejecutar()
+    return app
 
 
-def paso_nomina():
-    entrar("nominas@teocintle.example", "Nominas2026raya")
-    app.abrir("Nómina", principal.PantallaNomina)
-    pantalla = pantalla_actual()
-    pantalla.tabla_periodos.selection_set("1")          # la semana 42
-    app.update()                                         # que se procese el evento de selección ANTES
-    recibos = pantalla.tabla_recibos.get_children()
-    if recibos:
-        pantalla.tabla_recibos.selection_set(recibos[4])
-        pantalla.tabla_recibos.see(recibos[4])
-        app.update()
-    foto("06_nomina_periodo_y_desglose")
+def main():
+    app = Aplicacion()
+    app.geometry("1240x760+40+40")
+    app.attributes("-topmost", True)
+    pasos = list(RECORRIDO)
 
-
-def paso_autorizacion():
-    """Nóminas calcula y envía la semana 43; Dirección la ve con los botones Autorizar / Rechazar."""
-    from raya.nomina import Nomina
-    nominas = Nomina(app.sesion)
-    estados = {p[0]: p[7] for p in nominas.periodos()}
-    if estados.get(3) in ("ABIERTO", "CALCULADO"):
-        nominas.calcular(3)
-        nominas.enviar_a_autorizacion(3)
-    entrar("direccion@teocintle.example", "Direccion2026")
-    app.abrir("Nómina", principal.PantallaNomina)
-    pantalla = pantalla_actual()
-    pantalla.tabla_periodos.selection_set("3")
-    pantalla.elegir_periodo()
-    foto("07_autorizacion_direccion")
-
-
-def paso_reportes():
-    entrar("finanzas@teocintle.example", "Finanzas2026raya")
-    app.abrir("Reportes", principal.PantallaReportes)
-    foto("08_reportes_finanzas")
-
-
-def paso_supervisor():
-    entrar("supervisor.planta@teocintle.example", "Planta2026sup")
-    foto("09_menu_supervisor")
-
-
-def _foto_de_ventana(ventana, nombre):
-    ventana.update()
-    app.after(300)
-    ventana.update()
-    capturar(ventana.winfo_id(), DESTINO / f"{nombre}.png")
-    ventana.destroy()
-
-
-def paso_recuperar():
-    app.mostrar_inicio_de_sesion()
-    _foto_de_ventana(principal.RecuperarContrasena(app, "rh@teocintle.example"), "10_recuperar_contrasena")
-
-
-def paso_configuracion():
-    entrar("soporte@raya.example", "Soporte2026raya")
-    app.abrir("Configuración", principal.PantallaConfiguracion)
-    foto("11_configuracion_empresa")
-    pantalla = pantalla_actual()
-    pantalla.secciones.set("3 · Áreas, puestos y turnos")
-    foto("12_configuracion_catalogos")
-    pantalla.secciones.set("4 · Usuarios")
-    foto("13_configuracion_usuarios")
-
-
-def paso_alta_con_forma_de_pago():
-    from ventanas.pantalla_empleados import Formulario
-    entrar("rh@teocintle.example", "Personal2026rh")
-    app.abrir("Empleados", principal.PantallaEmpleados)
-    pantalla = pantalla_actual()
-    ventana = Formulario(pantalla, pantalla.empleados, pantalla.catalogos, None, al_guardar=pantalla.cargar)
-    ventana.winfo_children()[0].set("Forma de pago")
-    _foto_de_ventana(ventana, "14_alta_forma_de_pago")
-
-
-def paso_checador():
-    app.abrir("Incidencias", principal.PantallaIncidencias)
-    foto("15_incidencias_y_checador")
-
-
-def paso_empleado():
-    entrar("empleado@teocintle.example", "Empleado2026demo")
-    foto("16_inicio_empleado")
-    app.abrir("Mis recibos", principal.PantallaMisRecibos)
-    foto("17_mis_recibos")
-    app.destroy()
-
-
-pasos = [paso_login, paso_inicio, paso_empleados, paso_formulario, paso_incidencias, paso_nomina, paso_autorizacion,
-         paso_reportes, paso_supervisor, paso_recuperar, paso_configuracion, paso_alta_con_forma_de_pago,
-         paso_checador, paso_empleado]
-
-
-def siguiente(indice=0):
-    if indice < len(pasos):
-        try:
-            pasos[indice]()
-        except Exception as error:          # que un paso fallido no deje la ventana abierta para siempre
-            print("FALLÓ", pasos[indice].__name__, error)
+    def siguiente():
+        if not pasos:
             app.destroy()
             return
-        if indice + 1 < len(pasos):
-            app.after(900, lambda: siguiente(indice + 1))
+        nombre, correo, clave, pantalla, extra = pasos.pop(0)
+        if correo is None:
+            app.mostrar_inicio_de_sesion()
+            app.after(700, lambda: (foto(app, nombre), app.after(200, siguiente)))
+            return
+        app.sesion = seguridad.entrar(correo, clave)
+        app.mostrar_marco()
+        app.ir_a(pantalla)
+        actual = app.contenido.winfo_children()[0]
+
+        def despues():
+            ventana = abrir_extra(app, actual, extra)
+            if ventana is not app:
+                ventana.attributes("-topmost", True)
+
+            def tomar():
+                foto(ventana, nombre)
+                if ventana is not app:
+                    ventana.destroy()
+                app.after(300, siguiente)
+            app.after(900, tomar)
+        app.after(900, despues)
+
+    app.after(500, siguiente)
+    app.mainloop()
 
 
-app.after(1200, siguiente)
-app.mainloop()
-print("Capturas en", DESTINO)
+if __name__ == "__main__":
+    main()

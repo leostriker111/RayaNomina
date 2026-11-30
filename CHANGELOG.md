@@ -2,6 +2,27 @@
 
 Formato basado en *Keep a Changelog*; versiones con SemVer (MAYOR.MENOR.PARCHE).
 
+## [2.0.0] · 2026-11-30
+
+Versión simplificada, para que el proyecto se pueda revisar completo.
+
+### Cambiado
+- Una sola base, `raya`, de 11 tablas (la 1.0 tenía dos: `nomina` y `nomina_acceso`).
+- Nómina semanal únicamente; jornada diurna y prestaciones de ley para todos.
+- Aplicación reescrita en Python sencillo: lógica en `app/raya`, pantallas en `app/pantallas`, todo el SQL como cadenas de texto con nombre en `consultas.py`.
+- Cálculo revisado tres veces (casos a mano, revisión legal cruzada, revisión de errores); 32 pruebas automáticas.
+
+### Agregado
+- brModelo edición CASE: conversión automática E-R → relacional con resolución de conflictos, script SQL para los 21 manejadores de SAP PowerDesigner, transición a MongoDB, clases de Python, diccionario de datos, puerto de control y servidor MCP.
+- `case/regenerar.ps1` rehace todo lo generado desde el modelo conceptual.
+- Instalador con Raya y brModelo CASE (con su propio Java) y `herramientas/reinstalar.ps1` para reinstalar desde GitHub con un comando.
+- Documentos de entrega en `escolar/`: modelo de datos, sistema (Word y PDF), guía de uso, diagramas vectoriales, presentación y guía para leer el código.
+
+### Quitado (sigue en la 1.0)
+- Nómina quincenal, aguinaldo y PTU, finiquito y liquidación.
+- Vacaciones y primas como incidencias, costo patronal, contratos y turnos.
+- CFDI real con certificado, envío real de correos, checador por QR y pantalla de configuración.
+
 ## [1.0.0] · 2026-10-22
 
 Primera entrega a Molinos y Hornos Teocintle, S.A. de C.V.

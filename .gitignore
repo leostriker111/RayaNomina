@@ -22,3 +22,7 @@ raya.ini
 # Temporales de Office
 ~$*
 *.tmp
+
+# Lo que genera Raya al usarse (recibos PDF, archivos del banco, buzón de correos)
+salidas/
+
