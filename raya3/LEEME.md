@@ -31,13 +31,13 @@ El documento para entregar es [`documentos/Raya3_Correcciones.docx`](documentos/
 En PowerShell, en la computadora donde se va a presentar. Si el repositorio es público:
 
 ```powershell
-irm https://raw.githubusercontent.com/leostriker111/RayaNomina/v3.0.0/raya3/instalar.ps1 | iex
+irm https://raw.githubusercontent.com/leostriker111/RayaNomina/fase/11-version-3-correcciones/raya3/instalar.ps1 | iex
 ```
 
 Si es privado (antes: `gh auth login`):
 
 ```powershell
-iex ((gh api -H "Accept: application/vnd.github.raw" "repos/leostriker111/RayaNomina/contents/raya3/instalar.ps1?ref=v3.0.0") -join "`n")
+iex ((gh api -H "Accept: application/vnd.github.raw" "repos/leostriker111/RayaNomina/contents/raya3/instalar.ps1?ref=fase/11-version-3-correcciones") -join "`n")
 ```
 
 [`instalar.ps1`](instalar.ps1) se encarga de todo:

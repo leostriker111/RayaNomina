@@ -2,16 +2,16 @@
     Instala Raya 3.0 en cualquier computadora con Windows, con UN comando en PowerShell.
 
     Si el repositorio es público:
-        irm https://raw.githubusercontent.com/leostriker111/RayaNomina/v3.0.0/raya3/instalar.ps1 | iex
+        irm https://raw.githubusercontent.com/leostriker111/RayaNomina/fase/11-version-3-correcciones/raya3/instalar.ps1 | iex
 
     Si es privado (necesita gh con la sesión iniciada: gh auth login):
-        iex ((gh api -H "Accept: application/vnd.github.raw" "repos/leostriker111/RayaNomina/contents/raya3/instalar.ps1?ref=v3.0.0") -join "`n")
+        iex ((gh api -H "Accept: application/vnd.github.raw" "repos/leostriker111/RayaNomina/contents/raya3/instalar.ps1?ref=fase/11-version-3-correcciones") -join "`n")
 
     Qué hace, en orden:
       1. revisa que haya Python; si no hay, lo instala con winget (sin permisos de administrador);
       2. revisa que haya PostgreSQL; si no hay, lo instala con scoop (sin administrador y sin contraseña);
       3. enciende PostgreSQL si está apagado;
-      4. instala psycopg, lo único que la app necesita fuera de Python;
+      4. instala psycopg y reportlab, lo único que la app necesita fuera de Python;
       5. baja la carpeta raya3 del repositorio a %USERPROFILE%\Raya3;
       6. crea la base raya3 con la panadería de demostración;
       7. deja en el escritorio un acceso a la app y otro al documento de Word.
@@ -19,7 +19,8 @@
 #>
 $ErrorActionPreference = 'Stop'
 $repo = 'leostriker111/RayaNomina'
-$version = 'v3.0.0'
+# La rama de la 3.0: el mismo comando siempre baja lo más reciente
+$version = 'fase/11-version-3-correcciones'
 # Para probar en otra carpeta: $env:RAYA3_DESTINO = 'C:\algo' antes de correr el comando
 $destino = if ($env:RAYA3_DESTINO) { $env:RAYA3_DESTINO } else { Join-Path $env:USERPROFILE 'Raya3' }
 
@@ -90,15 +91,22 @@ if ($LASTEXITCODE -ne 0) {
         # scoop: el servidor no es servicio, se enciende a mano y escribe su bitácora junto a los datos
         $datos = [Environment]::GetEnvironmentVariable('PGDATA', 'User')
         if (-not $datos) { $datos = "$env:USERPROFILE\scoop\apps\postgresql\current\data" }
-        & (Join-Path $bin 'pg_ctl.exe') start -D $datos -l (Join-Path $datos 'servidor.log') -w | Out-Null
+        # Con Start-Process y sin esperar: el servidor se queda vivo y, si su salida fuera a esta ventana,
+        # PowerShell se quedaría esperándolo para siempre.
+        Start-Process (Join-Path $bin 'pg_ctl.exe') -ArgumentList 'start', '-D', "`"$datos`"", '-l', "`"$(Join-Path $datos 'servidor.log')`"" -WindowStyle Hidden
     }
-    & (Join-Path $bin 'pg_isready.exe') -h localhost -q
+    # Se le dan hasta 90 segundos: si la última vez se apagó de golpe, primero revisa sus archivos
+    foreach ($intento in 1..90) {
+        & (Join-Path $bin 'pg_isready.exe') -h localhost -q
+        if ($LASTEXITCODE -eq 0) { break }
+        Start-Sleep -Seconds 1
+    }
     if ($LASTEXITCODE -ne 0) { throw 'PostgreSQL no quiso encender. Revise que nada más esté usando el puerto 5432.' }
 }
 Write-Host 'PostgreSQL encendido en localhost:5432'
 
-Paso '4. psycopg'
-& $python -m pip install --user --quiet --disable-pip-version-check 'psycopg[binary]'
+Paso '4. psycopg (la base) y reportlab (los recibos PDF)'
+& $python -m pip install --user --quiet --disable-pip-version-check 'psycopg[binary]' reportlab
 if ($LASTEXITCODE -ne 0) { throw 'No se pudo instalar psycopg con pip.' }
 
 Paso "5. Bajando Raya 3.0 ($version) a $destino"
@@ -108,7 +116,8 @@ New-Item -ItemType Directory -Force $temporal | Out-Null
 $zip = Join-Path $temporal 'raya.zip'
 try {
     # Repositorio público: se baja directo, sin cuenta
-    Invoke-WebRequest "https://codeload.github.com/$repo/zip/refs/tags/$version" -OutFile $zip -UseBasicParsing
+    Invoke-WebRequest "https://api.github.com/repos/$repo/zipball/$version" -OutFile $zip -UseBasicParsing `
+        -Headers @{ 'User-Agent' = 'instalar-raya3' }
 } catch {
     # Repositorio privado: con la sesión de gh
     if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'El repositorio es privado y no hay gh. Instale gh y entre con: gh auth login' }
