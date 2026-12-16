@@ -389,7 +389,7 @@ SELECT e.numero_empleado, p.nombre AS puesto, e.salario_diario, p.salario_minimo
 
 1. **Empleados** (tabla 1 del CRUD): buscar por nombre o número y filtrar por área, puesto y estatus; alta, cambio y baja. Al cambiar de puesto no se sobrescribe: se cierra el renglón del historial y se abre uno nuevo. La baja es lógica: el empleado nunca se borra.
 2. **Puestos** (tabla 2 del CRUD): filtrar por nombre y área; alta y cambio con su tabulador y las prestaciones que otorga.
-3. **Nómina**: elegir la semana, **generar** los pagos de todos los empleados (con la explicación de cada renglón), revisarlos y marcarla como pagada. Una semana pagada ya no se puede recalcular.
+3. **Nómina**: elegir la semana, **generar** los pagos de todos los empleados (con la explicación de cada renglón), revisarlos, sacar los **recibos en PDF** (el del empleado elegido o los de toda la semana, una hoja cada uno) y marcarla como pagada. Una semana pagada ya no se puede recalcular.
 
 No hay pantalla de entrada ni manejo de usuarios: la app trabaja a nombre del usuario de RH y la bitácora lo registra.
 
@@ -404,6 +404,7 @@ No hay pantalla de entrada ni manejo de usuarios: la app trabaja a nombre del us
 | `raya.py` | Nosotros | Hereda de `RayaUI` y llena las funciones de los botones (`on_guardar_empleado`, `on_generar_nomina`…) |
 | `datos.py` | Nosotros | Todo el SQL a la vista: cada INSERT, UPDATE y SELECT escrito completo |
 | `nomina.py` | Nosotros | El cálculo del pago, sin base ni pantalla: recibe números y regresa números |
+| `recibo_pdf.py` | Nosotros | El recibo en PDF (reportlab): solo dibuja lo que ya leyó `datos.py` |
 
 Si se mueve un botón en el diseñador, se regenera `rayaui.py` y la lógica no se toca. Sin el diseñador abierto, `python app/generar_pantallas.py` hace lo mismo que su botón.
 
@@ -414,6 +415,8 @@ Si se mueve un botón en el diseñador, se regenera `rayaui.py` y la lógica no 
 ![Puestos: área, tabulador y las prestaciones que otorga](capturas/03_puestos.png){width=100%}
 
 ![Nómina de la semana 49: cada pago y el detalle con su explicación](capturas/04_nomina_semana49.png){width=100%}
+
+![El recibo PDF de un pago: percepciones, deducciones, neto y cómo se calculó cada renglón](capturas/05_recibo_pdf.png){width=85%}
 
 # Reconstruir la base
 
@@ -431,7 +434,7 @@ Para que el archivo de cambios dé exactamente la misma base al volver a correrl
 
 # Pruebas
 
-`pruebas/test_raya3.py` tiene 24 pruebas automáticas y todas pasan (`python -m pytest raya3/pruebas`):
+`pruebas/test_raya3.py` tiene 25 pruebas automáticas y todas pasan (`python -m pytest raya3/pruebas`):
 
 - **Cálculo** (sin base): semana completa, una falta (7 − 7/6 = 5.8333 días), horas extra dobles y triples, prestación que se pierde con una falta, cuota sindical, descuento que no deja el neto negativo.
 - **Reglas de la base**: la incidencia no se repite el mismo día y tipo (pero sí con otro empleado), un nombre con números no entra, un solo puesto abierto por empleado, una semana pagada no se toca, la app no puede leer contraseñas, la bitácora registra quién y qué cambió.

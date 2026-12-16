@@ -15,7 +15,6 @@ La conexión se puede cambiar sin tocar código, con variables de entorno:
 """
 import os
 from datetime import date, datetime, timedelta
-from decimal import Decimal
 from pathlib import Path
 
 import psycopg
@@ -446,6 +445,30 @@ def detalle_de(id_pago):
           FROM detalle_pago d JOIN concepto c ON c.clave = d.clave_concepto
          WHERE d.id_pago = %(id)s
          ORDER BY c.tipo DESC, d.importe DESC""", {"id": id_pago})
+
+
+def encabezado_del_recibo(id_pago):
+    """
+    Todo lo que lleva arriba el recibo PDF: quién es, qué puesto y área tenía ESA semana
+    (del historial, no el de hoy), la semana y los totales.
+    """
+    return consultar("""
+        SELECT g.id_pago, e.numero_empleado,
+               concat_ws(' ', e.nombres, e.primer_apellido, e.segundo_apellido) AS nombre_completo,
+               e.rfc, e.curp, e.nss, e.forma_pago, e.clabe,
+               pu.nombre AS puesto, a.nombre AS area,
+               pe.anio, pe.numero, pe.fecha_inicio, pe.fecha_fin, pe.fecha_pago, pe.estado,
+               g.dias_pagados, g.salario_diario, g.sbc,
+               g.total_percepciones, g.total_deducciones, g.neto
+          FROM pago g
+          JOIN empleado e ON e.id_empleado = g.id_empleado
+          JOIN periodo pe ON pe.id_periodo = g.id_periodo
+          LEFT JOIN LATERAL (SELECT id_puesto FROM ocupacion
+                              WHERE id_empleado = e.id_empleado AND fecha_inicio <= pe.fecha_fin
+                              ORDER BY fecha_inicio DESC LIMIT 1) o ON TRUE
+          LEFT JOIN puesto pu ON pu.id_puesto = o.id_puesto
+          LEFT JOIN area a ON a.id_area = pu.id_area
+         WHERE g.id_pago = %(id)s""", {"id": id_pago})[0]
 
 
 # =============================================================================

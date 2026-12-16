@@ -558,16 +558,24 @@ class RayaUI:
         self.btn_pagar.configure(text='Marcar como pagada')
         self.btn_pagar.grid(column=3, padx=4, pady=2, row=0)
         self.btn_pagar.configure(command=self.on_marcar_pagada)
+        btn_recibo = ttk.Button(frm_semana)
+        btn_recibo.configure(text='Recibo PDF')
+        btn_recibo.grid(column=4, padx=4, pady=2, row=0)
+        btn_recibo.configure(command=self.on_recibo_pdf)
+        btn_recibos_semana = ttk.Button(frm_semana)
+        btn_recibos_semana.configure(text='Recibos de la semana')
+        btn_recibos_semana.grid(column=5, padx=4, pady=2, row=0)
+        btn_recibos_semana.configure(command=self.on_recibos_semana_pdf)
         btn_respaldo = ttk.Button(frm_semana)
         btn_respaldo.configure(text='Respaldo .sql')
-        btn_respaldo.grid(column=4, padx=4, pady=2, row=0)
+        btn_respaldo.grid(column=6, padx=4, pady=2, row=0)
         btn_respaldo.configure(command=self.on_respaldo)
         self.lbl_estado_semana = ttk.Label(
             frm_semana, name="lbl_estado_semana")
         self.lbl_estado_semana.configure(text=None)
-        self.lbl_estado_semana.grid(column=5, padx=10, row=0, sticky="w")
+        self.lbl_estado_semana.grid(column=7, padx=10, row=0, sticky="w")
         frm_semana.grid(column=0, row=0, sticky="ew")
-        frm_semana.columnconfigure(5, weight=1)
+        frm_semana.columnconfigure(7, weight=1)
         frm_tree_pagos = ttk.Frame(frm_nomina)
         self.tree_pagos = ttk.Treeview(frm_tree_pagos, name="tree_pagos")
         self.tree_pagos.configure(
@@ -721,6 +729,12 @@ class RayaUI:
         pass
 
     def on_marcar_pagada(self):
+        pass
+
+    def on_recibo_pdf(self):
+        pass
+
+    def on_recibos_semana_pdf(self):
         pass
 
     def on_respaldo(self):

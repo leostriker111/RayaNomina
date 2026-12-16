@@ -6,17 +6,18 @@ Raya 3.0 · lo que hace cada botón de las pantallas.
 Cómo está armado (tres piezas):
     rayaui.py  las pantallas. Las GENERA Pygubu Designer a partir de raya.ui; no se edita a mano.
     raya.py    este archivo: la clase Raya hereda las pantallas y les pone el comportamiento.
-    datos.py   el SQL. nomina.py: el cálculo del pago.
+    datos.py   el SQL. nomina.py: el cálculo del pago. recibo_pdf.py: el recibo en PDF.
 
 Tres pestañas:
     Empleados  CRUD con filtros por nombre, área, puesto y estatus (baja lógica, nunca se borra)
     Puestos    CRUD con filtros por nombre y área; cada puesto dice qué prestaciones otorga
-    Nómina     generar la nómina de una semana, ver cada pago con su detalle, marcarla como
-               pagada y sacar un respaldo .sql con toda la información
+    Nómina     generar la nómina de una semana, ver cada pago con su detalle, sacar los
+               recibos en PDF, marcarla como pagada y sacar un respaldo .sql con todo
 """
 from datetime import date, timedelta
 from decimal import Decimal
 from tkinter import filedialog, messagebox
+import os
 import tkinter as tk
 import tkinter.ttk as ttk
 
@@ -24,6 +25,7 @@ import psycopg
 
 import datos
 import rayaui as baseui
+import recibo_pdf
 
 TODAS = "(todas)"
 TODOS = "(todos)"
@@ -380,6 +382,41 @@ class Raya(baseui.RayaUI):
             signo = "+" if r["tipo"] == "PERCEPCION" else "−"
             self.txt_detalle.insert(tk.END, f"{signo} {r['nombre']:<28} {self.dinero(r['importe']):>12}   "
                                             f"{r['explicacion']}\n")
+
+    def on_recibo_pdf(self):
+        """El recibo PDF del pago elegido en la tabla."""
+        seleccion = self.tree_pagos.selection()
+        if not seleccion:
+            messagebox.showinfo("Recibo PDF", "Elija primero un pago de la tabla.")
+            return
+        id_pago = int(seleccion[0])
+        encabezado = datos.encabezado_del_recibo(id_pago)
+        nombre = f"recibo_{encabezado['numero_empleado']}_semana{encabezado['numero']}_{encabezado['anio']}.pdf"
+        self.guardar_recibos(nombre, [id_pago])
+
+    def on_recibos_semana_pdf(self):
+        """Un solo PDF con los recibos de TODOS los empleados de la semana, una hoja cada uno."""
+        periodo = datos.periodo_de(self.semana_elegida())
+        if periodo is None:
+            messagebox.showinfo("Recibos PDF", "Esa semana todavía no se calcula: use «Generar nómina».")
+            return
+        ids = [g["id_pago"] for g in datos.pagos_de(periodo["id_periodo"])]
+        self.guardar_recibos(f"recibos_semana{periodo['numero']}_{periodo['anio']}.pdf", ids)
+
+    def guardar_recibos(self, nombre_sugerido, ids_pago):
+        """Pregunta dónde guardar, escribe el PDF y lo abre con el visor de Windows."""
+        ruta = filedialog.asksaveasfilename(
+            title="Guardar recibo PDF", defaultextension=".pdf", filetypes=[("PDF", "*.pdf")],
+            initialfile=nombre_sugerido)
+        if not ruta:
+            return
+        pagos = [(datos.encabezado_del_recibo(i), datos.detalle_de(i)) for i in ids_pago]
+        try:
+            recibo_pdf.escribir_recibos(ruta, pagos)
+        except PermissionError:
+            messagebox.showerror("Recibo PDF", "No se pudo escribir el archivo: ¿está abierto en otro programa?")
+            return
+        os.startfile(ruta)
 
     def on_respaldo(self):
         """Guarda TODA la información de la empresa como INSERTs en un .sql (ver datos.escribir_respaldo)."""

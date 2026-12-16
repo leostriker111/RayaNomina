@@ -267,6 +267,23 @@ def test_recalcular_una_semana_calculada_no_duplica():
     assert len(datos.pagos_de(periodo["id_periodo"])) == 41
 
 
+def test_recibos_pdf_una_hoja_por_pago_con_su_neto(tmp_path):
+    """El PDF de la semana trae una hoja por empleado, y cada hoja dice su neto."""
+    from pypdf import PdfReader
+    import recibo_pdf
+    periodo = datos.periodo_de(LUNES_50)
+    pagos = datos.pagos_de(periodo["id_periodo"])
+    ruta = tmp_path / "semana50.pdf"
+    recibo_pdf.escribir_recibos(ruta, [(datos.encabezado_del_recibo(g["id_pago"]), datos.detalle_de(g["id_pago"]))
+                                       for g in pagos])
+    hojas = PdfReader(ruta).pages
+    assert len(hojas) == len(pagos) == 41
+    primera = hojas[0].extract_text()
+    assert pagos[0]["numero_empleado"] in primera
+    assert recibo_pdf.dinero(pagos[0]["neto"]) in primera
+    assert "TODAVÍA NO PAGADA" in primera                          # la semana 50 apenas se calculó
+
+
 def test_marcar_pagada_y_dar_de_baja():
     periodo = datos.periodo_de(LUNES_50)
     datos.marcar_pagada(periodo["id_periodo"], periodo["numero"], periodo["anio"])

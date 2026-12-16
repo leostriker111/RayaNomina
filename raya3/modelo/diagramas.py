@@ -81,7 +81,7 @@ def nodo(tabla, renglones, debil, pie=""):
     filas = "".join(f'<TR><TD ALIGN="LEFT" PORT="{p}">{t}</TD></TR>' for p, t in renglones)
     if pie:
         filas += f'<TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8" COLOR="{GRIS}">{pie}</FONT></TD></TR>'
-    titulo = f"<B>{escape(tabla)}</B>" + (f'<BR/><FONT POINT-SIZE="8">entidad débil</FONT>' if debil else "")
+    titulo = f"<B>{escape(tabla)}</B>" + ('<BR/><FONT POINT-SIZE="8">entidad débil</FONT>' if debil else "")
     tabla_html = (f'<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="black">'
                   f'<TR><TD BGCOLOR="#DDDDDD">{titulo}</TD></TR>{filas}</TABLE>')
     if debil:   # un marco alrededor del marco: el doble rectángulo de la entidad débil

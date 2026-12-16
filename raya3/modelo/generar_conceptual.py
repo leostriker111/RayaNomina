@@ -139,7 +139,7 @@ def atributos(dueno, lista, lado):
              (nombre, [(hijo, tipo)])  atributo COMPUESTO: los hijos se cuelgan a su derecha
       lado:  "abajo" = columna bajo el dueño; "arriba" = columna sobre el dueño (borde izquierdo)
     """
-    x, y, w, h = dueno["x"], dueno["y"], dueno["w"], dueno["h"]
+    x, y, h = dueno["x"], dueno["y"], dueno["h"]
     espina = x + 12
     renglones = sum(len(t) if isinstance(t, list) else 1 for _, t in lista)
     r = 0
