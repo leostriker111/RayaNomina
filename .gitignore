@@ -26,3 +26,6 @@ raya.ini
 # Lo que genera Raya al usarse (recibos PDF, archivos del banco, buzón de correos)
 salidas/
 
+
+# Raya 3.0: los respaldos del botón 'Respaldo .sql' traen los datos de la empresa
+raya3/bd/respaldo_*.sql

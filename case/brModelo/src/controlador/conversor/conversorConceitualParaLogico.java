@@ -1087,6 +1087,11 @@ public class conversorConceitualParaLogico {
         return true;
     }
 
+    // edicion CASE: la linea entre la relacion `re` y la entidad `ent` es doble (entidad debil)
+    private static boolean esLineaDebil(List<Ligacao> ligacoes, Relacionamento re, PreEntidade ent) {
+        return ligacoes.stream().anyMatch(L -> L.getOutraPonta(re) == ent && L.LigaComEntFraca());
+    }
+
     private boolean converterRelacionamentoBinario(Relacionamento re, List<Ligacao> ligacoes) {
 
         final List<Tabela> tabelasO = new ArrayList<>();
@@ -1176,12 +1181,24 @@ public class conversorConceitualParaLogico {
                 return false;
             }
             if (Opcoes.OPC == 0 || (Opcoes.OPC == 1 && card2 == 0)) {
-                
+                // edicion CASE: ENTIDAD DEBIL. Si la linea entre la relacion y la entidad que
+                // recibe la llave foranea es DOBLE (inspector: "Entidad debil"), esa llave
+                // foranea tambien entra en la llave primaria: la entidad debil se identifica
+                // por la llave de su dueno + su llave parcial (sus atributos identificadores).
+                final boolean ent2Debil = modoCase && esLineaDebil(ligacoes, re, ent2);
+                final boolean ent1Debil = modoCase && esLineaDebil(ligacoes, re, ent1);
+
                 if (Opcoes.OPC == 0) {
                     final String pf = util.Utilidades.IsUpper(ent1.getTexto()) ? Editor.fromConfiguracao.getValor("Controler.interface.mensagem.msgcov.fk.prefix") : Editor.fromConfiguracao.getValor("Controler.interface.mensagem.msgcov.fk.prefix").toLowerCase();
                     tabs_origem.forEach(tab1 -> {
                         tabs_destino.forEach(tab2 -> {
-                            if (tab1 != tab2) {
+                            if (tab1 != tab2 && ent2Debil) {
+                                ImportaCampoChaveKFK(tab1, tab2, pfCase != null ? pfCase : pf + ent1.getTexto() + "_");
+                                setOrigemLigacao(
+                                        LinkTable(tab1, tab2, card1, card2),
+                                        tab2);
+                                Links.Add(re, tab2);
+                            } else if (tab1 != tab2) {
                                 ImportaCampoChave(tab1, tab2, pfCase != null ? pfCase : pf + ent1.getTexto() + "_");
                                 setOrigemLigacao(
                                         LinkTable(tab1, tab2, card1, card2),
@@ -1197,7 +1214,13 @@ public class conversorConceitualParaLogico {
                     final String pf = util.Utilidades.IsUpper(ent2.getTexto()) ? Editor.fromConfiguracao.getValor("Controler.interface.mensagem.msgcov.fk.prefix") : Editor.fromConfiguracao.getValor("Controler.interface.mensagem.msgcov.fk.prefix").toLowerCase();
                     tabs_destino.forEach(tab2 -> {
                         tabs_origem.forEach(tab1 -> {
-                            if (tab1 != tab2) {
+                            if (tab1 != tab2 && ent1Debil) {
+                                ImportaCampoChaveKFK(tab2, tab1, pfCase != null ? pfCase : pf + ent2.getTexto() + "_");
+                                setOrigemLigacao(
+                                        LinkTable(tab2, tab1, card2, card1),
+                                        tab1);
+                                Links.Add(re, tab1);
+                            } else if (tab1 != tab2) {
                                 ImportaCampoChave(tab2, tab1, pfCase != null ? pfCase : pf + ent2.getTexto() + "_");
                                 setOrigemLigacao(
                                         LinkTable(tab2, tab1, card2, card1),

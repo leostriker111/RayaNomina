@@ -56,13 +56,16 @@ public class ResolvedorConflictos {
         logico.repaint();
     }
 
-    /** DESGLOSE_desglosa (entidad asociativa) -> desglose; EMPLEADO -> empleado. */
+    /**
+     * DESGLOSE_desglosa (entidad asociativa) -> desglose; PUESTO_PRESTACION_otorga -> puesto_prestacion;
+     * EMPLEADO -> empleado. La parte en MAYUSCULAS (que puede llevar "_") es el nombre de la
+     * entidad asociativa; lo que sigue, sin mayusculas, es el verbo de su relacion interna.
+     */
     private static String nombreDeTabla(String n) {
         String s = n.trim();
-        int i = s.indexOf('_');
-        if (i > 0 && s.substring(0, i).equals(s.substring(0, i).toUpperCase())
-                && s.substring(i + 1).equals(s.substring(i + 1).toLowerCase())) {
-            s = s.substring(0, i);          // la parte en MAYUSCULAS es el nombre de la entidad asociativa
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^([A-Z0-9_]+?)_([^A-Z]+)$").matcher(s);
+        if (m.matches()) {
+            s = m.group(1);
         }
         return s.toLowerCase();
     }
@@ -196,7 +199,11 @@ public class ResolvedorConflictos {
         c.getListaDeItens().stream().filter(o -> o instanceof PreEntidade).map(o -> (PreEntidade) o).forEach(ent -> {
             String e = nombreDeTabla(ent.getTexto());
             ent.getListaDeFormasLigadas().stream().filter(f -> f instanceof Atributo).map(f -> (Atributo) f)
-                    .forEach(a -> res.put(e + "." + a.getTexto().trim().toLowerCase(), a.getTop()));
+                    .forEach(a -> {
+                        res.put(e + "." + a.getTexto().trim().toLowerCase(), a.getTop());
+                        // partes de un atributo COMPUESTO (nombre -> nombres, primer_apellido...)
+                        a.getAtributos().forEach(h -> res.put(e + "." + h.getTexto().trim().toLowerCase(), h.getTop()));
+                    });
         });
         return res;
     }
@@ -211,6 +218,9 @@ public class ResolvedorConflictos {
             String e = nombreDeTabla(ent.getTexto());
             ent.getListaDeFormasLigadas().stream().filter(f -> f instanceof Atributo).map(f -> (Atributo) f).forEach(a -> {
                 res.put(e + "." + a.getTexto().trim().toLowerCase(), a.getCardMinima() == 0);
+                // una parte de un compuesto es opcional si ella lo es o si todo el compuesto lo es
+                a.getAtributos().forEach(h -> res.put(e + "." + h.getTexto().trim().toLowerCase(),
+                        h.getCardMinima() == 0 || a.getCardMinima() == 0));
             });
         });
         return res;

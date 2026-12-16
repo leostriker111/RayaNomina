@@ -1,0 +1,44 @@
+digraph G {
+  graph [rankdir=LR, nodesep=0.3, ranksep=0.7, splines=spline, fontname="Helvetica", label="Raya 3.0 · diagrama entidad-relación simplificado", labelloc=t, fontsize=20, pad=0.3, newrank=true];
+  node [shape=plain, fontname="Helvetica", fontsize=10];
+  edge [dir=both, fontname="Helvetica", fontsize=9, fontcolor="#555555", color="black", penwidth=0.9];
+  subgraph cluster_seguridad { label="esquema seguridad · quién entra y qué hizo"; fontsize=13; style=dashed; color="#555555";
+  bitacora [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="black"><TR><TD BGCOLOR="#DDDDDD"><B>bitacora</B></TD></TR><TR><TD ALIGN="LEFT" PORT="id_bitacora"><U>id_bitacora</U></TD></TR></TABLE>>];
+  permiso [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="black"><TR><TD BGCOLOR="#DDDDDD"><B>permiso</B></TD></TR><TR><TD ALIGN="LEFT" PORT="clave"><U>clave</U></TD></TR></TABLE>>];
+  rol [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="black"><TR><TD BGCOLOR="#DDDDDD"><B>rol</B></TD></TR><TR><TD ALIGN="LEFT" PORT="id_rol"><U>id_rol</U></TD></TR></TABLE>>];
+  rol_permiso [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="black"><TR><TD BGCOLOR="#DDDDDD"><B>rol_permiso</B></TD></TR><TR><TD ALIGN="LEFT" PORT="id_rol"><U>id_rol</U></TD></TR><TR><TD ALIGN="LEFT" PORT="clave_permiso"><U>clave_permiso</U></TD></TR></TABLE>>];
+  usuario [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="black"><TR><TD BGCOLOR="#DDDDDD"><B>usuario</B></TD></TR><TR><TD ALIGN="LEFT" PORT="id_usuario"><U>id_usuario</U></TD></TR></TABLE>>];
+  }
+  subgraph cluster_public { label="esquema public · la nómina"; fontsize=13; style=dashed; color="#555555";
+  area [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="black"><TR><TD BGCOLOR="#DDDDDD"><B>area</B></TD></TR><TR><TD ALIGN="LEFT" PORT="id_area"><U>id_area</U></TD></TR></TABLE>>];
+  concepto [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="black"><TR><TD BGCOLOR="#DDDDDD"><B>concepto</B></TD></TR><TR><TD ALIGN="LEFT" PORT="clave"><U>clave</U></TD></TR></TABLE>>];
+  descuento [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="black"><TR><TD BGCOLOR="#DDDDDD"><B>descuento</B></TD></TR><TR><TD ALIGN="LEFT" PORT="id_descuento"><U>id_descuento</U></TD></TR></TABLE>>];
+  detalle_pago [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="black"><TR><TD BGCOLOR="#DDDDDD"><B>detalle_pago</B></TD></TR><TR><TD ALIGN="LEFT" PORT="id_pago"><U>id_pago</U></TD></TR><TR><TD ALIGN="LEFT" PORT="clave_concepto"><U>clave_concepto</U></TD></TR></TABLE>>];
+  empleado [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="black"><TR><TD BGCOLOR="#DDDDDD"><B>empleado</B></TD></TR><TR><TD ALIGN="LEFT" PORT="id_empleado"><U>id_empleado</U></TD></TR></TABLE>>];
+  incidencia [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="2" CELLPADDING="0"><TR><TD><TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="black"><TR><TD BGCOLOR="#DDDDDD"><B>incidencia</B><BR/><FONT POINT-SIZE="8">entidad débil</FONT></TD></TR><TR><TD ALIGN="LEFT" PORT="id_empleado"><U>id_empleado</U></TD></TR><TR><TD ALIGN="LEFT" PORT="fecha"><U>fecha</U></TD></TR><TR><TD ALIGN="LEFT" PORT="tipo"><U>tipo</U></TD></TR></TABLE></TD></TR></TABLE>>];
+  ocupacion [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="2" CELLPADDING="0"><TR><TD><TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="black"><TR><TD BGCOLOR="#DDDDDD"><B>ocupacion</B><BR/><FONT POINT-SIZE="8">entidad débil</FONT></TD></TR><TR><TD ALIGN="LEFT" PORT="id_empleado"><U>id_empleado</U></TD></TR><TR><TD ALIGN="LEFT" PORT="fecha_inicio"><U>fecha_inicio</U></TD></TR></TABLE></TD></TR></TABLE>>];
+  pago [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="black"><TR><TD BGCOLOR="#DDDDDD"><B>pago</B></TD></TR><TR><TD ALIGN="LEFT" PORT="id_pago"><U>id_pago</U></TD></TR></TABLE>>];
+  periodo [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="black"><TR><TD BGCOLOR="#DDDDDD"><B>periodo</B></TD></TR><TR><TD ALIGN="LEFT" PORT="id_periodo"><U>id_periodo</U></TD></TR></TABLE>>];
+  prestacion [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="black"><TR><TD BGCOLOR="#DDDDDD"><B>prestacion</B></TD></TR><TR><TD ALIGN="LEFT" PORT="id_prestacion"><U>id_prestacion</U></TD></TR></TABLE>>];
+  puesto [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="black"><TR><TD BGCOLOR="#DDDDDD"><B>puesto</B></TD></TR><TR><TD ALIGN="LEFT" PORT="id_puesto"><U>id_puesto</U></TD></TR></TABLE>>];
+  puesto_prestacion [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="black"><TR><TD BGCOLOR="#DDDDDD"><B>puesto_prestacion</B></TD></TR><TR><TD ALIGN="LEFT" PORT="id_puesto"><U>id_puesto</U></TD></TR><TR><TD ALIGN="LEFT" PORT="id_prestacion"><U>id_prestacion</U></TD></TR></TABLE>>];
+  }
+  empleado -> descuento [arrowtail=teetee, arrowhead=crowodot, label="tiene /\nse descuenta a"];
+  detalle_pago -> concepto [arrowtail=crowodot, arrowhead=teetee, label="clasifica /\nes de tipo"];
+  pago -> detalle_pago [arrowtail=teetee, arrowhead=crowodot, label="se detalla en /\nforma parte de"];
+  empleado -> empleado [arrowtail=teeodot, arrowhead=crowodot, label="es jefe de /\nreporta a"];
+  empleado -> incidencia [arrowtail=teetee, arrowhead=crowodot, label="presenta /\ndepende de"];
+  empleado -> ocupacion [arrowtail=teetee, arrowhead=crowodot, label="ha ocupado /\nes de"];
+  puesto -> ocupacion [arrowtail=teetee, arrowhead=crowodot, label="es ocupado en /\ncorresponde a"];
+  empleado -> pago [arrowtail=teetee, arrowhead=crowodot, label="recibe /\nes para"];
+  periodo -> pago [arrowtail=teetee, arrowhead=crowodot, label="incluye /\ncorresponde a"];
+  prestacion -> concepto [arrowtail=crowodot, arrowhead=teetee, label="clasifica /\nse paga como"];
+  area -> puesto [arrowtail=teetee, arrowhead=crowodot, label="agrupa /\npertenece a"];
+  prestacion -> puesto_prestacion [arrowtail=teetee, arrowhead=crowodot, label="es otorgada por /\notorga"];
+  puesto -> puesto_prestacion [arrowtail=teetee, arrowhead=crowodot, label="otorga /\nes otorgada por"];
+  usuario -> bitacora [arrowtail=teeodot, arrowhead=crowodot, label="genera /\nfue hecho por"];
+  permiso -> rol_permiso [arrowtail=teetee, arrowhead=crowodot, label="es concedido por /\nconcede"];
+  rol -> rol_permiso [arrowtail=teetee, arrowhead=crowodot, label="concede /\nes concedido por"];
+  usuario -> empleado [arrowtail=teeodot, arrowhead=teeodot, label="accede como /\nes"];
+  rol -> usuario [arrowtail=teetee, arrowhead=crowodot, label="se asigna a /\ntiene"];
+}
