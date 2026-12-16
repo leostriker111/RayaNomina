@@ -2,7 +2,7 @@
     Instala Raya 3.0 en cualquier computadora con Windows, con UN comando en PowerShell.
 
     Si el repositorio es público:
-        irm https://raw.githubusercontent.com/leostriker111/RayaNomina/fase/11-version-3-correcciones/raya3/instalar.ps1 | iex
+        irm https://raw.githubusercontent.com/leostriker111/RayaNomina/v3.1.0/raya3/instalar.ps1 | iex
 
     Si es privado (necesita gh con la sesión iniciada: gh auth login):
         iex ((gh api -H "Accept: application/vnd.github.raw" "repos/leostriker111/RayaNomina/contents/raya3/instalar.ps1?ref=fase/11-version-3-correcciones") -join "`n")

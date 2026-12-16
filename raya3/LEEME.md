@@ -28,13 +28,13 @@ El documento para entregar es [`documentos/Raya3_Correcciones.docx`](documentos/
 
 ## Instalar en otra computadora con un comando
 
-En PowerShell, en la computadora donde se va a presentar. Si el repositorio es público:
+En PowerShell, en la computadora donde se va a presentar (el repositorio es público, no hace falta cuenta):
 
 ```powershell
-irm https://raw.githubusercontent.com/leostriker111/RayaNomina/fase/11-version-3-correcciones/raya3/instalar.ps1 | iex
+irm https://raw.githubusercontent.com/leostriker111/RayaNomina/v3.1.0/raya3/instalar.ps1 | iex
 ```
 
-Si es privado (antes: `gh auth login`):
+Si algún día vuelve a ser privado (antes: `gh auth login`):
 
 ```powershell
 iex ((gh api -H "Accept: application/vnd.github.raw" "repos/leostriker111/RayaNomina/contents/raya3/instalar.ps1?ref=fase/11-version-3-correcciones") -join "`n")
