@@ -1,0 +1,11 @@
+# Archivos binarios: Git nunca les cambia los saltos de línea (si lo hiciera, un PDF
+# clonado en Windows saldría dañado).
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.docx  binary
+*.pptx  binary
+*.xlsx  binary
+*.brM3  binary
+*.exe   binary
+*.ico   binary
